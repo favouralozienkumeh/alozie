@@ -19,7 +19,7 @@ import {
   Trello,
   ListChecks,
   Bug,
-  Contact,
+  Contact as ContactIcon,
   Clock,
   Linkedin,
   Phone,
