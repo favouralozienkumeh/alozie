@@ -99,7 +99,7 @@ const COMPETENCIES = [
   { icon: Trello, label: "Trello" },
   { icon: ListChecks, label: "Asana" },
   { icon: Bug, label: "Jira" },
-  { icon: Contact, label: "CRM" },
+  { icon: ContactIcon, label: "CRM" },
   { icon: Clock, label: "Time Management" },
 ];
 
