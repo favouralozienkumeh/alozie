@@ -1,5 +1,81 @@
-// Default portfolio content. The admin page overrides these in the database.
-// Icon fields are string keys — see iconMap in the page component.
+// Default portfolio content for Favour Alozie Nkumeh.
+// Overrides can be saved in Supabase (`site_content` key: "portfolio") via /admin.
+// Content integrity rule: only verified roles, recognitions, and qualitative outcomes are included.
+
+export type ServiceCategory = {
+  code: string;
+  icon: string;
+  title: string;
+  value: string;
+  items: string[];
+};
+
+export type ExperienceItem = {
+  role: string;
+  organisation: string;
+  period: string;
+  location: string;
+  summary: string;
+  highlights: string[];
+  recognition?: string;
+};
+
+export type ProjectCaseStudy = {
+  id: string;
+  engagement: string;
+  organisation: string;
+  category: string;
+  context: string;
+  challenge: string;
+  responsibility: string;
+  actions: string[];
+  outcomes: string;
+  tools: string[];
+};
+
+export type LeadershipItem = {
+  title: string;
+  organisation: string;
+  period: string;
+  badge?: string;
+  description: string;
+  points: string[];
+};
+
+export type SkillCategory = {
+  title: string;
+  icon: string;
+  note?: string;
+  items: string[];
+};
+
+export type EducationItem = {
+  title: string;
+  institution: string;
+  status: "Completed" | "In Progress" | "Independent Learning" | "Status Pending Verification";
+  period: string;
+  details: string;
+  certificateUrl?: string;
+};
+
+export type InsightItem = {
+  id: string;
+  category: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  linkedinUrl?: string;
+  isDraftNote?: boolean;
+};
+
+export type RecognitionItem = {
+  type: "Award" | "Recommendation" | "Client Feedback" | "Colleague Feedback";
+  title: string;
+  issuer: string;
+  year: string;
+  quote: string;
+  verified: boolean;
+};
 
 export type PortfolioContent = {
   meta: {
@@ -8,285 +84,715 @@ export type PortfolioContent = {
     ogTitle: string;
     ogDescription: string;
   };
+  nav: { label: string; href: string }[];
   hero: {
-    availability: string;
-    greeting: string;
-    firstName: string;
-    lastName: string;
-    tagline: string;
-    intro: string;
+    badge: string;
+    headline: string;
+    supportingStatement: string;
+    philosophy: string;
+    portraitUrl: string;
+    portraitAlt: string;
     ctaPrimary: { label: string; href: string };
     ctaSecondary: { label: string; href: string };
-    ctaTertiary: { label: string; href: string };
-    stats: { n: number; suffix: string; label: string }[];
-    floatCards: { icon: string; label: string; value: string }[];
-    marquee: string[];
+    ctaTertiary: { label: string };
   };
   about: {
     heading: string;
-    highlightWord: string;
-    body: string;
-    miniCards: { icon: string; title: string; description: string }[];
-    mission: string;
-    philosophy: string;
-    timeline: { year: string; title: string; description: string }[];
+    lead: string;
+    paragraphs: string[];
+    audiences: string[];
+    availabilityNote: string;
   };
   services: {
     heading: string;
     subheading: string;
-    items: { n: string; icon: string; title: string; description: string }[];
+    categories: ServiceCategory[];
   };
-  values: {
+  experience: {
     heading: string;
-    items: { icon: string; title: string; description: string }[];
+    subheading: string;
+    note: string;
+    items: ExperienceItem[];
   };
   projects: {
     heading: string;
-    items: {
-      tag: string;
-      title: string;
-      overview: string;
-      objectives: string;
-      challenges: string;
-      solution: string;
-      outcome: string;
-      tools: string[];
-    }[];
+    subheading: string;
+    items: ProjectCaseStudy[];
+  };
+  leadership: {
+    heading: string;
+    subheading: string;
+    items: LeadershipItem[];
   };
   skills: {
     heading: string;
-    items: { title: string; value: number }[];
+    subheading: string;
+    categories: SkillCategory[];
   };
-  certifications: {
+  education: {
     heading: string;
-    items: { year: string; title: string; by: string }[];
+    subheading: string;
+    items: EducationItem[];
   };
-  testimonials: {
+  values: {
     heading: string;
-    items: { quote: string; name: string; role: string }[];
+    subheading: string;
+    items: { icon: string; title: string; description: string }[];
   };
-  blog: {
+  insights: {
     heading: string;
-    items: { title: string; excerpt: string }[];
+    subheading: string;
+    categories: string[];
+    linkedinProfileUrl: string;
+    items: InsightItem[];
   };
-  resume: {
+  recognition: {
     heading: string;
-    body: string;
-    experience: string[];
-    education: string[];
-    achievements: string[];
-    coreSkills: string[];
+    subheading: string;
+    items: RecognitionItem[];
   };
   contact: {
     heading: string;
-    highlightWord: string;
-    body: string;
+    subheading: string;
     email: string;
-    phone: string;
     location: string;
     linkedin: string;
     scheduleUrl: string;
     resumeUrl: string;
+    enquiryTypes: string[];
   };
   footer: {
-    tagline: string;
+    name: string;
+    positioning: string;
+    philosophy: string;
+    availability: string;
   };
-  nav: { label: string; href: string }[];
 };
 
 export const defaultPortfolio: PortfolioContent = {
   meta: {
-    title: "Nkumeh Favour Alozie — Project Manager & Executive VA Portfolio",
+    title: "Favour Alozie Nkumeh — Business Development & Operations Professional",
     description:
-      "Portfolio of Nkumeh Favour Alozie — Project Manager, Executive Virtual Assistant, Operations Coordinator, and AI & Automation enthusiast helping teams deliver better results.",
-    ogTitle: "Nkumeh Favour Alozie — Portfolio",
+      "Portfolio of Favour Alozie Nkumeh — Business Development & Operations Professional. Think. Solve. Deliver. Business growth, operational coordination, project delivery, and organisational support.",
+    ogTitle: "Favour Alozie Nkumeh — Business Development & Operations Professional",
     ogDescription:
-      "Project management, executive support, operations coordination, and AI-driven productivity — built for founders, executives, and global teams.",
+      "Turning Business Priorities Into Practical Execution. Business development, operations coordination, project delivery, and people development.",
   },
+  nav: [
+    { label: "Home", href: "#home" },
+    { label: "About", href: "#about" },
+    { label: "Expertise", href: "#expertise" },
+    { label: "Experience", href: "#experience" },
+    { label: "Projects", href: "#projects" },
+    { label: "Leadership", href: "#leadership" },
+    { label: "Insights", href: "#insights" },
+    { label: "Contact", href: "#contact" },
+  ],
   hero: {
-    availability: "Available for new projects — 2026",
-    greeting: "Hi, I'm",
-    firstName: "Nkumeh",
-    lastName: "Favour Alozie.",
-    tagline: "Project Manager & Executive Operations Professional helping teams deliver better results.",
-    intro:
-      "I help businesses, startups, NGOs, and executives stay organized, streamline operations, coordinate projects, and improve productivity through efficient systems and modern digital tools.",
-    ctaPrimary: { label: "View Portfolio", href: "#projects" },
-    ctaSecondary: { label: "Download Resume", href: "#resume" },
-    ctaTertiary: { label: "Let's Work Together", href: "#contact" },
-    stats: [
-      { n: 40, suffix: "+", label: "Projects delivered" },
-      { n: 12, suffix: "+", label: "Tools mastered" },
-      { n: 98, suffix: "%", label: "On-time delivery" },
-    ],
-    floatCards: [
-      { icon: "CheckCircle2", label: "Status", value: "On track — 6 projects" },
-      { icon: "Sparkles", label: "AI Ops", value: "Workflows automated" },
-    ],
-    marquee: ["Notion", "Asana", "Trello", "Jira", "Google Workspace", "Microsoft 365", "HubSpot", "Zendesk", "Slack", "Zapier", "Make", "ChatGPT"],
+    badge: "",
+    headline: "Turning Business Priorities Into Practical Execution.",
+    supportingStatement:
+      "I'm Favour Alozie Nkumeh, a Business Development & Operations Professional working across business growth, operational coordination, project delivery and organisational support.\n\nI help businesses and teams identify opportunities, organise their operations, coordinate projects and move important priorities from planning to execution.",
+    philosophy: "Think. Solve. Deliver.",
+    portraitUrl: "/alozie.png",
+    portraitAlt: "Favour Alozie Nkumeh — Business Development & Operations Professional",
+    ctaPrimary: { label: "Explore My Experience", href: "#experience" },
+    ctaSecondary: { label: "Let's Work Together", href: "#contact" },
+    ctaTertiary: { label: "Download My CV" },
   },
   about: {
-    heading: "An operator who turns intention into",
-    highlightWord: "execution",
-    body: "I've spent the past years building the muscle for the work executives rely on but rarely have time to design: crisp systems, faithful documentation, calm coordination, and quiet ownership of the details that make projects land.",
-    miniCards: [
-      { icon: "ShieldCheck", title: "Confidentiality", description: "Discretion by default." },
-      { icon: "Compass", title: "Clarity", description: "Simple beats clever." },
-      { icon: "Rocket", title: "Momentum", description: "Ship weekly." },
-      { icon: "Brain", title: "Curiosity", description: "Always upgrading." },
+    heading: "A practical operator focused on clarity, coordination, and follow-through.",
+    lead: "My professional journey combines business development, operations, project coordination, education, stakeholder engagement and programme leadership.",
+    paragraphs: [
+      "I enjoy understanding problems, identifying opportunities, developing practical solutions, and ensuring that plans move into execution. Across commercial consulting, marketplace operations, classroom leadership, office administration, and community programme direction, my focus has consistently been the same: bringing structure to competing priorities so people and organisations can achieve their objectives.",
+      "I do not wait passively for instructions or treat operations as mere box-ticking. I take ownership—researching markets and prospects, organising documentation and workflows, coordinating teams across constraints, and keeping stakeholders aligned from initial plan to final delivery.",
+      "I work with founders, CEOs, growing businesses, NGOs, and project teams in Nigeria and internationally across remote, hybrid, and on-site engagements.",
     ],
-    mission:
-      "Help teams simplify operations, deliver successful projects, and build efficient systems through organization, technology, and strategic execution.",
-    philosophy:
-      "Lead with clarity, follow through with rigor, and leave every process better than I found it. People do their best work when the system supports them.",
-    timeline: [
-      { year: "2026", title: "Project Manager & Executive VA", description: "Multi-project delivery for founders, NGOs and small teams." },
-      { year: "2025", title: "Operations Coordinator", description: "Systems, SOPs, and cross-functional coordination." },
-      { year: "2024", title: "Executive Virtual Assistant", description: "Inbox, calendar and stakeholder communications." },
-      { year: "2023", title: "Foundations", description: "Google Workspace, Microsoft 365, Notion, Trello, Asana." },
+    audiences: [
+      "Founders & CEOs",
+      "Small & Medium-Sized Businesses",
+      "Startups & Growing Organisations",
+      "NGOs & Development Organisations",
+      "International & Remote Teams",
+      "Project & Programme Teams",
     ],
+    availabilityNote: "Open to full-time, contract, remote, and hybrid roles in Nigeria and internationally.",
   },
   services: {
-    heading: "Services designed to make teams calmer and faster.",
-    subheading: "A full stack of executive, project and operations capabilities — chosen to remove friction from the work you actually care about.",
-    items: [
-      { n: "01", icon: "Target", title: "Project Management", description: "End-to-end project planning, execution, and delivery with clear milestones." },
-      { n: "02", icon: "Users", title: "Executive Virtual Assistance", description: "Confidential support for founders and executives — inbox, calendar, follow-ups." },
-      { n: "03", icon: "Workflow", title: "Operations Coordination", description: "Systems, SOPs and cross-functional workflows that scale with your team." },
-      { n: "04", icon: "Calendar", title: "Calendar & Email", description: "Zero-inbox routines, meeting orchestration, and priority triage." },
-      { n: "05", icon: "FileText", title: "Project Documentation", description: "Charters, briefs, status reports, and knowledge bases teams actually use." },
-      { n: "06", icon: "MessageSquare", title: "Meeting Coordination", description: "Agendas, minutes, action logs and stakeholder follow-through." },
-      { n: "07", icon: "Database", title: "CRM Management", description: "Pipeline hygiene, segmentation, and reporting across HubSpot, Zoho, Zendesk." },
-      { n: "08", icon: "Chrome", title: "Google Workspace", description: "Docs, Sheets, Drive, Calendar, and Meet — set up for productivity." },
-      { n: "09", icon: "FileSpreadsheet", title: "Microsoft Office", description: "Word, Excel, Outlook, PowerPoint — executive-grade documents." },
-      { n: "10", icon: "Sparkles", title: "AI Productivity", description: "Prompting, GPT-powered workflows, automation and content ops." },
-      { n: "11", icon: "Zap", title: "Workflow Automation", description: "Zapier, Make, Notion automations — remove manual toil." },
-      { n: "12", icon: "Search", title: "Research & Reporting", description: "Market research, briefs, and decision-ready summaries." },
-      { n: "13", icon: "Headphones", title: "Stakeholder Communication", description: "Clear updates across leaders, clients and cross-functional teams." },
-      { n: "14", icon: "BarChart3", title: "Data Management", description: "Trackers, dashboards, and clean data across tools." },
-      { n: "15", icon: "Briefcase", title: "Administrative Support", description: "Travel, expenses, procurement, and personal admin done right." },
+    heading: "Core Professional Services",
+    subheading:
+      "Four integrated areas of contribution designed to help businesses grow, operate smoothly, and execute with accountability.",
+    categories: [
+      {
+        code: "01",
+        icon: "TrendingUp",
+        title: "Business Development & Growth Support",
+        value:
+          "Helping businesses identify opportunities, build relationships and create a more organised approach to growth.",
+        items: [
+          "Business and market research",
+          "Prospect identification",
+          "Lead generation",
+          "B2B and B2C outreach",
+          "Sales pipeline support",
+          "Relationship management",
+          "Client engagement",
+          "Business development coordination",
+          "Opportunity research",
+        ],
+      },
+      {
+        code: "02",
+        icon: "Workflow",
+        title: "Business Operations & Executive Support",
+        value:
+          "Helping business owners and teams reduce operational friction and maintain better control of daily activities.",
+        items: [
+          "Business operations coordination",
+          "Operational workflow organisation",
+          "Process documentation",
+          "SOP development and maintenance",
+          "Executive support",
+          "Meeting and stakeholder coordination",
+          "Business documentation",
+          "Administrative process improvement",
+          "Research and reporting",
+          "Task and priority management",
+        ],
+      },
+      {
+        code: "03",
+        icon: "Target",
+        title: "Project & Programme Management",
+        value:
+          "Helping teams maintain clarity, accountability and forward momentum throughout project execution.",
+        items: [
+          "Project planning and coordination",
+          "Programme implementation",
+          "Task allocation and tracking",
+          "Timeline and milestone monitoring",
+          "Team coordination",
+          "Stakeholder communication",
+          "Progress reporting",
+          "Meeting coordination and documentation",
+          "Risk and issue tracking",
+          "Programme monitoring and evaluation support",
+        ],
+      },
+      {
+        code: "04",
+        icon: "Users",
+        title: "Education, Mentorship & People Development",
+        value:
+          "Helping people develop skills, improve their confidence and translate learning into practical action.",
+        items: [
+          "Teaching and learning support",
+          "Mentorship and accountability",
+          "Professional development support",
+          "Community programme coordination",
+          "Learning programme organisation",
+          "Career development support",
+          "Knowledge sharing",
+        ],
+      },
     ],
   },
-  values: {
-    heading: "Traits that show up on Monday morning — not just on paper.",
+  experience: {
+    heading: "Professional Experience",
+    subheading:
+      "Verified engagements across business development, marketplace operations, programme leadership, education, and office administration.",
+    note: "Only verified roles and recognitions are listed. Employment dates can be added or updated via Admin.",
     items: [
-      { icon: "Layers", title: "Highly Organized", description: "Structure wins. I turn chaos into calm, trackable systems." },
-      { icon: "MessageSquare", title: "Strong Communication", description: "Crisp writing, clean updates, no ambiguity for stakeholders." },
-      { icon: "Compass", title: "Problem Solver", description: "Root-cause first. Simple, durable fixes over quick patches." },
-      { icon: "CheckCircle2", title: "Attention to Detail", description: "Nothing slips — from calendars to case study copy." },
-      { icon: "Brain", title: "Fast Learner", description: "New tool, new industry, new team — I ramp fast." },
-      { icon: "Star", title: "Leadership Mindset", description: "I own outcomes and lift the standard around me." },
-      { icon: "ShieldCheck", title: "Confidentiality", description: "Discretion is a default, not a policy." },
-      { icon: "Briefcase", title: "Business Focused", description: "Every action tied to a business result." },
-      { icon: "Rocket", title: "Continuous Improvement", description: "Retros, reviews, and better every sprint." },
+      {
+        role: "Business Development & Sales Consultant",
+        organisation: "JRC",
+        period: "",
+        location: "Consulting & Recruitment",
+        summary:
+          "Supporting commercial growth through structured prospect research, strategic outreach, and client consultation coordination.",
+        highlights: [
+          "Conducted business development and prospect research to identify potential individual and corporate clients.",
+          "Executed strategic outreach and relationship building to open qualified conversations.",
+          "Supported sales conversations and consultation bookings across service lines.",
+          "Promoted project management coaching, career coaching, consulting, and recruitment services.",
+          "Contributed directly to ongoing business growth initiatives.",
+        ],
+      },
+      {
+        role: "Business Operations",
+        organisation: "NovaParking",
+        period: "",
+        location: "Parking Marketplace Platform",
+        summary:
+          "Supporting business development and day-to-day operational execution for a parking marketplace platform.",
+        highlights: [
+          "Supported business development and operational activities across the marketplace platform.",
+          "Researched potential parking space hosts and business partners.",
+          "Identified host and partnership acquisition opportunities.",
+          "Supported outreach and host activation initiatives.",
+          "Worked across geographical and operational constraints to improve execution.",
+        ],
+      },
+      {
+        role: "Programme Director",
+        organisation: "NYSC CDS Legal Aid Group",
+        period: "2026",
+        location: "Community Development Service",
+        recognition: "Best Programme Director Award (2026)",
+        summary:
+          "Led a 16-member team to plan, coordinate, and deliver community legal aid programmes and stakeholder initiatives.",
+        highlights: [
+          "Provided leadership and coordination for a 16-member team.",
+          "Coordinated more than nine programmes and activities from planning through delivery.",
+          "Supported programme planning, implementation, and stakeholder engagement.",
+          "Promoted accountability and active participation across the team.",
+          "Recognised with the Best Programme Director Award in 2026.",
+        ],
+      },
+      {
+        role: "Teaching Experience",
+        organisation: "Terrance Super Star School",
+        period: "",
+        location: "Education",
+        summary:
+          "Delivered structured classroom instruction and student support across a large school population.",
+        highlights: [
+          "Taught and supported students' academic learning and personal development.",
+          "Managed classroom responsibilities, structure, and daily communication.",
+          "Worked with a large student population of over 150 students.",
+          "Strengthened communication, patience, coordination, and people-management capabilities.",
+        ],
+      },
+      {
+        role: "Office Assistant",
+        organisation: "Nopex Global Ventures",
+        period: "",
+        location: "Operations & Administration",
+        summary:
+          "Supported daily office operations and improved internal filing and documentation systems.",
+        highlights: [
+          "Supported office administration and business documentation.",
+          "Improved filing structure and document organisation for easier retrieval.",
+          "Supported day-to-day office operations and administrative continuity.",
+        ],
+      },
     ],
   },
   projects: {
-    heading: "Selected work across NGOs, startups and executive teams.",
+    heading: "Selected Projects & Professional Contributions",
+    subheading:
+      "Real engagements presented with clear context, responsibilities, actions, and honest qualitative outcomes. Select any card to read the full case study.",
     items: [
-      { tag: "NGO Ops", title: "NGO Project Tracker in Notion", overview: "A unified Notion workspace for tracking programs, donors, budgets and field activities for a community NGO.", objectives: "Give leadership real-time visibility into program progress and donor commitments.", challenges: "Fragmented spreadsheets, inconsistent reporting cadence, and no single source of truth.", solution: "Designed a relational Notion system with linked databases, roll-ups and automated status views.", tools: ["Notion", "Google Sheets", "Slack"], outcome: "40% faster reporting cycle and 100% donor-report on-time delivery." },
-      { tag: "Training", title: "Digital Skills Training Program", overview: "Coordinated a cohort-based digital skills program for early-career professionals.", objectives: "Enroll, onboard and graduate learners with measurable skill uplift.", challenges: "Distributed learners, mentor scheduling, and progress tracking.", solution: "Built a training ops backbone with Trello boards, Google Forms assessments and weekly reporting.", tools: ["Trello", "Google Forms", "Google Meet"], outcome: "92% completion rate across three cohorts." },
-      { tag: "Community", title: "Community Outreach Project", overview: "Planned and executed a community outreach initiative reaching 500+ residents.", objectives: "Deliver a coordinated field event with volunteers, vendors and stakeholders.", challenges: "Tight timeline, multi-party coordination, and on-day logistics.", solution: "RACI matrix, run-of-show, risk register and daily standups in the week of execution.", tools: ["Asana", "Google Docs", "WhatsApp"], outcome: "Delivered on time, under budget, with zero critical incidents." },
-      { tag: "Executive", title: "Executive Calendar Management System", overview: "Redesigned a founder's calendar and inbox operating rhythm.", objectives: "Protect deep-work blocks and eliminate scheduling friction.", challenges: "Overbooked days, timezone conflicts, and reactive inbox.", solution: "Priority framework, buffer blocks, templated replies and delegated triage.", tools: ["Google Calendar", "Gmail", "Calendly"], outcome: "12+ hours of reclaimed deep-work time per week." },
-      { tag: "Automation", title: "Workflow Automation Demo", overview: "Automated a lead-to-CRM-to-onboarding flow for a service business.", objectives: "Cut manual data entry and shorten onboarding time.", challenges: "Manual copy-paste between form, CRM and drive folders.", solution: "Zapier + Make routed leads, created CRM records, provisioned folders, and sent welcome sequences.", tools: ["Zapier", "Make", "HubSpot", "Google Drive"], outcome: "Onboarding time reduced from 2 days to 15 minutes." },
-      { tag: "PMO", title: "Project Budget & Risk Dashboard", overview: "A living dashboard for budget burn, risk register and milestone health.", objectives: "Give sponsors weekly clarity without another status meeting.", challenges: "Data trapped in silos and stale weekly decks.", solution: "Sheets model + charted dashboard with owner assignments and RAG status.", tools: ["Google Sheets", "Looker Studio", "Jira"], outcome: "Cancelled the weekly status meeting — stakeholders self-serve." },
+      {
+        id: "jrc-business-development",
+        engagement: "Business Development & Prospecting",
+        organisation: "JRC Consulting",
+        category: "Business Development",
+        context:
+          "JRC offers project management coaching, career coaching, consulting, and recruitment services to both individual professionals and corporate clients.",
+        challenge:
+          "Expanding client reach required consistent prospect research, structured outreach, and reliable coordination between initial interest and consultation bookings.",
+        responsibility:
+          "Business Development & Sales Consultant responsible for prospecting, outreach, relationship building, and supporting consultation conversions.",
+        actions: [
+          "Researched and mapped potential individual and corporate prospects aligned with JRC's coaching and consulting services.",
+          "Conducted targeted outreach and maintained follow-up communication to build trust.",
+          "Supported sales conversations and coordinated consultation bookings for the advisory team.",
+        ],
+        outcomes:
+          "Strengthened JRC's outward pipeline consistency and created a more structured pathway from prospect identification to booked consultations.",
+        tools: ["Market Research", "B2B & B2C Outreach", "Pipeline Coordination", "Relationship Management"],
+      },
+      {
+        id: "novaparking-operations",
+        engagement: "Host Acquisition & Business Development",
+        organisation: "NovaParking",
+        category: "Business Operations",
+        context:
+          "NovaParking operates a parking marketplace platform connecting drivers with available parking spaces provided by hosts and business partners.",
+        challenge:
+          "Growing marketplace supply required identifying viable parking space hosts, conducting outreach, and coordinating activation across geographical and operational constraints.",
+        responsibility:
+          "Business Operations contributor supporting host research, acquisition outreach, and operational coordination.",
+        actions: [
+          "Researched prospective parking space hosts and commercial partners in target areas.",
+          "Identified acquisition opportunities and supported structured host outreach.",
+          "Coordinated host activation steps while adapting to local geographical and operational constraints.",
+        ],
+        outcomes:
+          "Improved host-side outreach execution and helped bridge early operational gaps between prospect identification and platform onboarding.",
+        tools: ["Partner Research", "Host Activation", "Operations Coordination", "Problem-Solving"],
+      },
+      {
+        id: "nysc-programme-leadership",
+        engagement: "Programme Leadership & Community Engagement",
+        organisation: "NYSC CDS Legal Aid Group",
+        category: "Programme Management",
+        context:
+          "The NYSC Community Development Service (CDS) Legal Aid Group plans and delivers community-facing legal awareness and support programmes through volunteer corps members.",
+        challenge:
+          "Coordinating a 16-member team across multiple community initiatives required clear planning, role accountability, and dependable stakeholder communication.",
+        responsibility:
+          "Programme Director overseeing team coordination, programme planning, stakeholder engagement, and execution.",
+        actions: [
+          "Led and coordinated a 16-member team across planning and implementation cycles.",
+          "Organised and delivered more than nine distinct programmes and group activities.",
+          "Established clear accountability expectations and encouraged active participation across members and stakeholders.",
+        ],
+        outcomes:
+          "Successfully delivered over nine programmes with strong team cohesion, earning the Best Programme Director Award in 2026.",
+        tools: ["Programme Planning", "Team Leadership", "Stakeholder Engagement", "Execution Tracking"],
+      },
+      {
+        id: "terrance-education-delivery",
+        engagement: "Educational Delivery & Student Development",
+        organisation: "Terrance Super Star School",
+        category: "Education & People",
+        context:
+          "Terrance Super Star School serves a large student body requiring structured instruction, classroom organisation, and attentive student support.",
+        challenge:
+          "Maintaining engagement, clarity, and order while teaching and supporting a student population of over 150 students.",
+        responsibility:
+          "Classroom teacher responsible for lesson delivery, classroom management, and student development support.",
+        actions: [
+          "Planned and delivered lessons tailored to students' learning needs.",
+          "Managed daily classroom responsibilities and clear communication across large groups.",
+          "Built patience, adaptability, and structured people-management habits under high-volume classroom demands.",
+        ],
+        outcomes:
+          "Supported consistent student learning across a 150+ student population while honing communication and group coordination skills transferable to corporate leadership.",
+        tools: ["Instructional Delivery", "Classroom Coordination", "People Management", "Communication"],
+      },
+      {
+        id: "nopex-office-documentation",
+        engagement: "Office Documentation & Operational Organisation",
+        organisation: "Nopex Global Ventures",
+        category: "Operations Support",
+        context:
+          "Nopex Global Ventures required dependable day-to-day administrative support and better-structured internal documentation.",
+        challenge:
+          "Disorganised records and ad-hoc filing slow down daily office workflows and make document retrieval unreliable.",
+        responsibility:
+          "Office Assistant supporting daily operations, administration, and document organisation.",
+        actions: [
+          "Reviewed existing office records and improved filing and document organisation.",
+          "Maintained daily administrative documentation to support smooth office workflows.",
+          "Assisted team members with day-to-day operational requests and coordination.",
+        ],
+        outcomes:
+          "Established clearer filing and documentation habits that supported reliable day-to-day office administration.",
+        tools: ["Document Management", "Filing Systems", "Office Administration", "Workflow Support"],
+      },
+      {
+        id: "the-becoming-initiative",
+        engagement: "Mentorship & Professional Development",
+        organisation: "The Becoming Initiative",
+        category: "Mentorship & Impact",
+        context:
+          "Early-career professionals and peers often have potential but lack structured guidance on positioning, accountability, and practical career execution.",
+        challenge:
+          "Helping individuals move from vague career intentions to concrete LinkedIn positioning, skill development, and consistent follow-through.",
+        responsibility:
+          "Mentor and coordinator supporting participants with accountability, positioning, and practical career growth.",
+        actions: [
+          "Provided one-on-one and group mentorship focused on professional development and personal accountability.",
+          "Guided participants on LinkedIn positioning and communicating their strengths honestly.",
+          "Encouraged practical goal-setting and consistent execution habits.",
+        ],
+        outcomes:
+          "Supported participants in gaining clearer professional direction, stronger LinkedIn presence, and disciplined accountability around their career goals.",
+        tools: ["Mentorship", "LinkedIn Positioning", "Accountability", "Career Development"],
+      },
+    ],
+  },
+  leadership: {
+    heading: "Leadership, Initiative & Community Impact",
+    subheading:
+      "Taking ownership beyond formal job descriptions—leading teams, delivering community programmes, and mentoring emerging professionals.",
+    items: [
+      {
+        title: "Programme Director — NYSC CDS Legal Aid Group",
+        organisation: "NYSC Community Development Service",
+        period: "2026",
+        badge: "Best Programme Director Award (2026)",
+        description:
+          "Led a 16-member team through the planning, stakeholder coordination, and execution of community legal aid initiatives.",
+        points: [
+          "Coordinated a 16-member volunteer team with clear role ownership and follow-through.",
+          "Planned and delivered more than nine programmes and community activities.",
+          "Managed stakeholder communication and promoted consistent team accountability.",
+          "Recognised with the Best Programme Director Award in 2026.",
+        ],
+      },
+      {
+        title: "Mentor & Facilitator — The Becoming Initiative",
+        organisation: "The Becoming Initiative",
+        period: "Ongoing",
+        badge: "Mentorship & People Development",
+        description:
+          "Supporting peers and emerging professionals with practical career growth, accountability, and professional positioning.",
+        points: [
+          "Guided participants on LinkedIn positioning and presenting real experience credibly.",
+          "Provided structured accountability check-ins to turn career goals into weekly actions.",
+          "Fostered a supportive environment focused on continuous learning and practical execution.",
+        ],
+      },
     ],
   },
   skills: {
-    heading: "The tools and disciplines behind the outcomes.",
-    items: [
-      { title: "Project Management", value: 92 },
-      { title: "Operations", value: 90 },
-      { title: "Executive Support", value: 95 },
-      { title: "Google Workspace", value: 94 },
-      { title: "Microsoft Office", value: 90 },
-      { title: "Notion", value: 92 },
-      { title: "Asana", value: 88 },
-      { title: "Trello", value: 90 },
-      { title: "Jira", value: 82 },
-      { title: "CRM (HubSpot/Zoho)", value: 85 },
-      { title: "Zendesk", value: 80 },
-      { title: "AI Tools", value: 90 },
-      { title: "Communication", value: 95 },
-      { title: "Documentation", value: 93 },
-      { title: "Research", value: 88 },
-      { title: "Scheduling", value: 94 },
-      { title: "Reporting", value: 90 },
-      { title: "Problem Solving", value: 92 },
-      { title: "Leadership", value: 88 },
+    heading: "Skills & Professional Competencies",
+    subheading:
+      "Core capabilities developed through real operational, commercial, programme, and educational work—without arbitrary percentage ratings.",
+    categories: [
+      {
+        title: "Business Development",
+        icon: "TrendingUp",
+        items: [
+          "Prospect research",
+          "Lead generation",
+          "Strategic outreach",
+          "Sales support",
+          "Client relationship management",
+          "Market research",
+        ],
+      },
+      {
+        title: "Operations",
+        icon: "Workflow",
+        items: [
+          "Business operations",
+          "Process coordination",
+          "Documentation",
+          "Workflow organisation",
+          "Operational support",
+          "Reporting",
+        ],
+      },
+      {
+        title: "Project Management",
+        icon: "Target",
+        items: [
+          "Project planning",
+          "Programme coordination",
+          "Task tracking",
+          "Stakeholder management",
+          "Implementation support",
+          "Progress monitoring",
+        ],
+      },
+      {
+        title: "Executive & Administrative Support",
+        icon: "Briefcase",
+        items: [
+          "Executive assistance",
+          "Meeting coordination",
+          "Calendar and task management",
+          "Business communication",
+          "Document management",
+        ],
+      },
+      {
+        title: "People & Leadership",
+        icon: "Users",
+        items: [
+          "Team coordination",
+          "Mentorship",
+          "Communication",
+          "Teaching",
+          "Leadership",
+          "Problem-solving",
+        ],
+      },
+      {
+        title: "Technology & Digital Tools",
+        icon: "Laptop",
+        note: "Working tools subject to verification",
+        items: [
+          "Google Workspace",
+          "Microsoft Office & Excel",
+          "Notion",
+          "Trello",
+          "Asana",
+          "Jira",
+          "CRM platforms",
+          "AI productivity tools",
+        ],
+      },
     ],
   },
-  certifications: {
-    heading: "Continuous professional development.",
+  education: {
+    heading: "Education & Professional Development",
+    subheading:
+      "Verified credentials, ongoing training, and independent learning. Certificate documents and completion dates can be attached via Admin.",
     items: [
-      { year: "2026", title: "AI Productivity & Prompting", by: "Continuous learning track" },
-      { year: "2025", title: "Project Management Foundations", by: "Google / Coursera" },
-      { year: "2025", title: "Notion for Teams", by: "Notion Academy" },
-      { year: "2024", title: "Asana Workflow Specialist", by: "Asana Academy" },
-      { year: "2024", title: "Trello Project Boards", by: "Atlassian Learning" },
-      { year: "2024", title: "Jira Fundamentals", by: "Atlassian Learning" },
-      { year: "2024", title: "CRM Essentials", by: "HubSpot Academy" },
-      { year: "2023", title: "Zendesk Support Agent", by: "Zendesk Training" },
-      { year: "2023", title: "Google Workspace Administration", by: "Google" },
-      { year: "2023", title: "Microsoft Office Specialist Track", by: "Microsoft Learn" },
+      {
+        title: "Chartered Institute of Human Resources (CIHR) Certification",
+        institution: "Chartered Institute of Human Resources",
+        status: "Status Pending Verification",
+        period: "Details editable in Admin",
+        details:
+          "Human resources and people-management credential. Exact certification title, completion date, and supporting certificate document can be added in Admin.",
+        certificateUrl: "",
+      },
+      {
+        title: "QMCC Training",
+        institution: "QMCC",
+        status: "Status Pending Verification",
+        period: "Details editable in Admin",
+        details:
+          "Course details, completion status, and supporting certificate can be verified and updated in Admin.",
+        certificateUrl: "",
+      },
+      {
+        title: "Project Management & Professional Development Training",
+        institution: "Professional Training & Workshops",
+        status: "In Progress",
+        period: "Ongoing",
+        details:
+          "Structured training in project coordination, stakeholder communication, and operational delivery.",
+        certificateUrl: "",
+      },
+      {
+        title: "Independent Learning & Applied Practice",
+        institution: "Self-Directed Study",
+        status: "Independent Learning",
+        period: "Continuous",
+        details:
+          "Continuous study across business development, SOP design, operational workflows, and practical AI productivity tools.",
+        certificateUrl: "",
+      },
     ],
   },
-  testimonials: {
-    heading: "What collaborators say.",
+  values: {
+    heading: "My Professional Values",
+    subheading: "Think. Solve. Deliver. — The principles that guide how I work with founders, teams, and stakeholders.",
     items: [
-      { quote: "Favour turned our operations from reactive to proactive. Every meeting has an agenda, every project has an owner, and every deadline is met.", name: "Program Director", role: "Community NGO" },
-      { quote: "One of the most organized professionals I've worked with. She thinks two weeks ahead and quietly removes blockers before they surface.", name: "Startup Founder", role: "SaaS company" },
-      { quote: "Her documentation is the reason our team scaled without chaos. Clear, consistent, and actually maintained.", name: "Operations Lead", role: "Consulting firm" },
-      { quote: "Reliable under pressure and calm in every room. Executives trust her instantly — and so do their calendars.", name: "Executive Coach", role: "Independent" },
+      {
+        icon: "CheckCircle2",
+        title: "Accountability",
+        description: "I take responsibility for my commitments and follow through until the work is properly completed.",
+      },
+      {
+        icon: "ShieldCheck",
+        title: "Integrity",
+        description: "I represent my work, capabilities, and progress honestly—even when the truth requires a harder conversation.",
+      },
+      {
+        icon: "Eye",
+        title: "Transparency",
+        description: "Clear updates, visible priorities, and early escalation of risks keep teams aligned and calm.",
+      },
+      {
+        icon: "Compass",
+        title: "Initiative",
+        description: "I look for what needs solving rather than waiting passively to be told every next step.",
+      },
+      {
+        icon: "BookOpen",
+        title: "Continuous Learning",
+        description: "Every engagement is an opportunity to sharpen judgment, refine systems, and learn new tools.",
+      },
+      {
+        icon: "Users",
+        title: "Collaboration",
+        description: "Execution happens through people; I work to make communication smoother across roles and constraints.",
+      },
+      {
+        icon: "Lightbulb",
+        title: "Practical Problem-Solving",
+        description: "I prefer workable, structured solutions over unnecessary complexity.",
+      },
+      {
+        icon: "Target",
+        title: "Ownership & Execution",
+        description: "Plans only create value when someone owns the details that move them across the finish line.",
+      },
     ],
   },
-  blog: {
-    heading: "Notes on operations, leadership and AI.",
+  insights: {
+    heading: "Thought Leadership & Professional Insights",
+    subheading:
+      "Reflections on business development, operations, programme delivery, and career growth. Connect LinkedIn posts or publish articles via Admin.",
+    categories: [
+      "All",
+      "Business Development",
+      "Business Operations",
+      "Project Management",
+      "Leadership and Accountability",
+      "Remote Work and Professional Growth",
+      "Problem-Solving",
+      "Lessons from Real Work Experiences",
+      "Mentorship and People Development",
+    ],
+    linkedinProfileUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
     items: [
-      { title: "Lessons I've Learned Managing Projects", excerpt: "Field notes on kick-offs, status rituals, and the meetings you should cancel." },
-      { title: "How AI Is Changing Executive Support", excerpt: "Practical GPT workflows that give hours back to founders and their teams." },
-      { title: "5 Habits of High Performing Teams", excerpt: "What consistently high-output teams do differently — and how to install it." },
-      { title: "Building Better Systems", excerpt: "From SOP to self-serve: designing operations people actually follow." },
-      { title: "Project Planning Mistakes", excerpt: "The five planning mistakes I see most and the one-page fix for each." },
-      { title: "Leadership and Accountability", excerpt: "Ownership beats authority. Building an accountable culture, quietly." },
+      {
+        id: "execution-gap",
+        category: "Business Operations",
+        title: "Why Good Business Plans Stall — And How Operational Ownership Fixes It",
+        excerpt:
+          "Ideas rarely fail from a lack of ambition; they stall when nobody owns the unglamorous coordination between planning and daily execution.",
+        body: "Across startups, consulting teams, and community programmes, the gap between strategy and results is almost always operational. Clear documentation, explicit task ownership, and consistent follow-up turn intentions into reliable execution. When teams build simple repeatable habits—clear owners, realistic timelines, and honest progress check-ins—momentum becomes sustainable.",
+        linkedinUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+      },
+      {
+        id: "programme-accountability",
+        category: "Leadership and Accountability",
+        title: "Lessons from Coordinating a 16-Member Volunteer Team Across Nine+ Programmes",
+        excerpt:
+          "Leading volunteers without formal corporate authority teaches you what real accountability and clarity look like.",
+        body: "Directing programmes in the NYSC CDS Legal Aid Group required aligning 16 people around shared goals without traditional workplace leverage. What worked was clarity of purpose, breaking programmes into concrete responsibilities, checking in early on blockers, and recognising contributors consistently.",
+        linkedinUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+      },
+      {
+        id: "prospecting-with-context",
+        category: "Business Development",
+        title: "Research Before Outreach: Making Business Development Human and Relevant",
+        excerpt:
+          "Effective prospecting is not about volume alone—it starts with understanding who you are reaching out to and why the conversation matters.",
+        body: "Whether researching prospective coaching clients or marketplace hosts, taking time to understand a prospect's context changes the tone of outreach completely. Thoughtful research leads to better conversations, higher trust, and cleaner handoffs into sales or onboarding.",
+        linkedinUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+      },
     ],
   },
-  resume: {
-    heading: "A snapshot of experience, skills and achievements.",
-    body: "Download the full resume, or scan the interactive summary. Every line here is backed by delivered work and verifiable outcomes.",
-    experience: [
-      "Project Manager & Executive VA — multi-client (2026)",
-      "Operations Coordinator — NGO & startups (2025)",
-      "Executive Virtual Assistant — founders & consultants (2024)",
+  recognition: {
+    heading: "Testimonials & Professional Recognition",
+    subheading:
+      "Verified awards and authentic recommendations. Only genuine, permission-granted endorsements are published here.",
+    items: [
+      {
+        type: "Award",
+        title: "Best Programme Director Award",
+        issuer: "NYSC CDS Legal Aid Group",
+        year: "2026",
+        quote:
+          "Recognised as Best Programme Director in 2026 for leading a 16-member team, coordinating more than nine programmes and activities, and driving consistent accountability and team participation.",
+        verified: true,
+      },
     ],
-    education: ["BSc — completed", "Continuous professional development"],
-    achievements: [
-      "Delivered 40+ projects across NGOs, startups and executives",
-      "Reduced onboarding time from 2 days to 15 minutes with automation",
-      "Reclaimed 12+ deep-work hours weekly for a founder",
-    ],
-    coreSkills: ["Project management", "Executive support", "Operations", "Notion / Asana / Trello / Jira", "AI productivity"],
   },
   contact: {
-    heading: "Let's build something",
-    highlightWord: "meaningful",
-    body: "Whether you need a project delivered, an executive supported, or an operation quietly transformed — I'd love to hear about it.",
-    email: "favour.alozie@example.com",
-    phone: "Available on request",
-    location: "Nigeria — Remote worldwide",
+    heading: "Have a Business Challenge, Project or Opportunity?",
+    subheading:
+      "Whether you are building a business, improving operations, coordinating a project or looking for someone who takes ownership and gets things moving, I would be glad to connect.",
+    email: "",
+    location: "Nigeria · Available for Remote, Hybrid & International Engagements",
     linkedin: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
-    scheduleUrl: "#",
-    resumeUrl: "#",
+    scheduleUrl: "",
+    resumeUrl: "",
+    enquiryTypes: [
+      "Business Development",
+      "Operations Support",
+      "Project/Programme Coordination",
+      "Executive Support",
+      "Employment Opportunities",
+      "Partnerships and Other Enquiries",
+    ],
   },
   footer: {
-    tagline: "Project Manager • Executive Virtual Assistant • Operations Coordinator • AI & Automation Enthusiast.",
+    name: "Favour Alozie Nkumeh",
+    positioning: "Business Development & Operations Professional",
+    philosophy: "THINK. SOLVE. DELIVER.",
+    availability: "Nigeria & International · Remote / Hybrid",
   },
-  nav: [
-    { label: "About", href: "#about" },
-    { label: "Expertise", href: "#expertise" },
-    { label: "Projects", href: "#projects" },
-    { label: "Skills", href: "#skills" },
-    { label: "Insights", href: "#blog" },
-    { label: "Contact", href: "#contact" },
-  ],
 };
