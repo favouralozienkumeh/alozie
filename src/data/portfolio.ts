@@ -300,13 +300,13 @@ export const defaultPortfolio: PortfolioContent = {
   experience: {
     heading: "Professional Experience",
     subheading:
-      "Verified engagements across business development, marketplace operations, programme leadership, education, and office administration.",
-    note: "Only verified roles and recognitions are listed. Employment dates can be added or updated via Admin.",
+      "Engagements across business development, marketplace operations, programme leadership, education, and office administration.",
+    note: "",
     items: [
       {
         role: "Business Development & Sales Consultant",
         organisation: "JRC",
-        period: "",
+        period: "2026",
         location: "Consulting & Recruitment",
         summary:
           "Supporting commercial growth through structured prospect research, strategic outreach, and client consultation coordination.",
@@ -321,7 +321,7 @@ export const defaultPortfolio: PortfolioContent = {
       {
         role: "Business Operations",
         organisation: "NovaParking",
-        period: "",
+        period: "2026",
         location: "Parking Marketplace Platform",
         summary:
           "Supporting business development and day-to-day operational execution for a parking marketplace platform.",
@@ -336,7 +336,7 @@ export const defaultPortfolio: PortfolioContent = {
       {
         role: "Programme Director",
         organisation: "NYSC CDS Legal Aid Group",
-        period: "2026",
+        period: "May 2025 to June 2026",
         location: "Community Development Service",
         recognition: "Best Programme Director Award (2026)",
         summary:
@@ -352,7 +352,7 @@ export const defaultPortfolio: PortfolioContent = {
       {
         role: "Teaching Experience",
         organisation: "Terrance Super Star School",
-        period: "",
+        period: "May 2025 to June 2026",
         location: "Education",
         summary:
           "Delivered structured classroom instruction and student support across a large school population.",
@@ -366,7 +366,7 @@ export const defaultPortfolio: PortfolioContent = {
       {
         role: "Office Assistant",
         organisation: "Nopex Global Ventures",
-        period: "",
+        period: "January 2018 to February 2019",
         location: "Operations & Administration",
         summary:
           "Supported daily office operations and improved internal filing and documentation systems.",
@@ -542,7 +542,7 @@ export const defaultPortfolio: PortfolioContent = {
   skills: {
     heading: "Skills & Professional Competencies",
     subheading:
-      "Core capabilities developed through real operational, commercial, programme, and educational work—without arbitrary percentage ratings.",
+      "Core capabilities developed through real operational, commercial, programme, and educational work.",
     categories: [
       {
         title: "Business Development",
@@ -606,50 +606,42 @@ export const defaultPortfolio: PortfolioContent = {
       {
         title: "Technology & Digital Tools",
         icon: "Laptop",
-        note: "Working tools subject to verification",
         items: [
           "Google Workspace",
-          "Microsoft Office & Excel",
+          "Microsoft Office and Excel",
+          "Zoom",
+          "Microsoft Teams",
+          "HubSpot",
+          "Zoho CRM",
+          "AI productivity tools",
           "Notion",
           "Trello",
           "Asana",
           "Jira",
-          "CRM platforms",
-          "AI productivity tools",
         ],
       },
     ],
   },
   education: {
     heading: "Education & Professional Development",
-    subheading:
-      "Verified credentials, ongoing training, and independent learning. Certificate documents and completion dates can be attached via Admin.",
+    subheading: "Verified credentials, ongoing training, and independent learning.",
     items: [
       {
-        title: "Chartered Institute of Human Resources (CIHR) Certification",
-        institution: "Chartered Institute of Human Resources",
-        status: "Status Pending Verification",
-        period: "Details editable in Admin",
+        title: "Human Resources Management",
+        institution: "Quality Management Career Center and Chartered Institute of Human Resources Management",
+        status: "Completed",
+        period: "2025",
         details:
-          "Human resources and people-management credential. Exact certification title, completion date, and supporting certificate document can be added in Admin.",
+          "Completed professional certification in human resources management and people operations.",
         certificateUrl: "",
       },
       {
-        title: "QMCC Training",
-        institution: "QMCC",
-        status: "Status Pending Verification",
-        period: "Details editable in Admin",
+        title: "Project Management",
+        institution: "Quality Management Career Center",
+        status: "Completed",
+        period: "2025",
         details:
-          "Course details, completion status, and supporting certificate can be verified and updated in Admin.",
-        certificateUrl: "",
-      },
-      {
-        title: "Project Management & Professional Development Training",
-        institution: "Professional Training & Workshops",
-        status: "In Progress",
-        period: "Ongoing",
-        details:
-          "Structured training in project coordination, stakeholder communication, and operational delivery.",
+          "Completed training in project planning, coordination, stakeholder communication, and operational delivery.",
         certificateUrl: "",
       },
       {
@@ -712,7 +704,7 @@ export const defaultPortfolio: PortfolioContent = {
   insights: {
     heading: "Thought Leadership & Professional Insights",
     subheading:
-      "Reflections on business development, operations, programme delivery, and career growth. Connect LinkedIn posts or publish articles via Admin.",
+      "Reflections on business development, operations, programme delivery, and career growth.",
     categories: [
       "All",
       "Business Development",
@@ -724,7 +716,7 @@ export const defaultPortfolio: PortfolioContent = {
       "Lessons from Real Work Experiences",
       "Mentorship and People Development",
     ],
-    linkedinProfileUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+    linkedinProfileUrl: "https://www.linkedin.com/in/favournkumeh",
     items: [
       {
         id: "execution-gap",
@@ -733,7 +725,7 @@ export const defaultPortfolio: PortfolioContent = {
         excerpt:
           "Ideas rarely fail from a lack of ambition; they stall when nobody owns the unglamorous coordination between planning and daily execution.",
         body: "Across startups, consulting teams, and community programmes, the gap between strategy and results is almost always operational. Clear documentation, explicit task ownership, and consistent follow-up turn intentions into reliable execution. When teams build simple repeatable habits—clear owners, realistic timelines, and honest progress check-ins—momentum becomes sustainable.",
-        linkedinUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+        linkedinUrl: "https://www.linkedin.com/in/favournkumeh",
       },
       {
         id: "programme-accountability",
@@ -742,7 +734,7 @@ export const defaultPortfolio: PortfolioContent = {
         excerpt:
           "Leading volunteers without formal corporate authority teaches you what real accountability and clarity look like.",
         body: "Directing programmes in the NYSC CDS Legal Aid Group required aligning 16 people around shared goals without traditional workplace leverage. What worked was clarity of purpose, breaking programmes into concrete responsibilities, checking in early on blockers, and recognising contributors consistently.",
-        linkedinUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+        linkedinUrl: "https://www.linkedin.com/in/favournkumeh",
       },
       {
         id: "prospecting-with-context",
@@ -751,14 +743,13 @@ export const defaultPortfolio: PortfolioContent = {
         excerpt:
           "Effective prospecting is not about volume alone—it starts with understanding who you are reaching out to and why the conversation matters.",
         body: "Whether researching prospective coaching clients or marketplace hosts, taking time to understand a prospect's context changes the tone of outreach completely. Thoughtful research leads to better conversations, higher trust, and cleaner handoffs into sales or onboarding.",
-        linkedinUrl: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+        linkedinUrl: "https://www.linkedin.com/in/favournkumeh",
       },
     ],
   },
   recognition: {
     heading: "Testimonials & Professional Recognition",
-    subheading:
-      "Verified awards and authentic recommendations. Only genuine, permission-granted endorsements are published here.",
+    subheading: "",
     items: [
       {
         type: "Award",
@@ -775,11 +766,11 @@ export const defaultPortfolio: PortfolioContent = {
     heading: "Have a Business Challenge, Project or Opportunity?",
     subheading:
       "Whether you are building a business, improving operations, coordinating a project or looking for someone who takes ownership and gets things moving, I would be glad to connect.",
-    email: "",
+    email: "favouralozien@gmail.com",
     location: "Nigeria · Available for Remote, Hybrid & International Engagements",
-    linkedin: "https://www.linkedin.com/in/favour-nkumeh-750a85339",
+    linkedin: "https://www.linkedin.com/in/favournkumeh",
     scheduleUrl: "",
-    resumeUrl: "",
+    resumeUrl: "/Favour-Alozie-Nkumeh-CV.pdf",
     enquiryTypes: [
       "Business Development",
       "Operations Support",
