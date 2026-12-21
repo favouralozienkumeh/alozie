@@ -13,6 +13,7 @@ dist-ssr
 .output
 .vercel
 .vinxi
+.env
 .tanstack/**
 .nitro
 *.local
