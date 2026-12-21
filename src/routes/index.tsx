@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   defaultPortfolio,
   mergePortfolio,
-  type InsightItem,
   type PortfolioContent,
   type ProjectCaseStudy,
 } from "@/data/merge";
@@ -146,7 +145,6 @@ function SectionHeading({
 function Portfolio({ c }: { c: PortfolioContent }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy | null>(null);
-  const [selectedInsight, setSelectedInsight] = useState<InsightItem | null>(null);
   const [cvModalOpen, setCvModalOpen] = useState(false);
   const [activeInsightCategory, setActiveInsightCategory] = useState("All");
 
@@ -454,7 +452,6 @@ function Portfolio({ c }: { c: PortfolioContent }) {
             title={c.experience.heading}
             subtitle={c.experience.subheading}
           />
-          <p className="mt-3 text-xs text-slate-500">{c.experience.note}</p>
 
           <div className="mt-10 space-y-6">
             {c.experience.items.map((exp, idx) => (
@@ -478,9 +475,11 @@ function Portfolio({ c }: { c: PortfolioContent }) {
                     </div>
                   </div>
 
-                  <span className="rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
-                    {exp.period || "Verified Role"}
-                  </span>
+                  {exp.period && (
+                    <span className="rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+                      {exp.period}
+                    </span>
+                  )}
                 </div>
 
                 <p className="mt-4 text-sm leading-relaxed text-slate-700">{exp.summary}</p>
@@ -773,37 +772,13 @@ function Portfolio({ c }: { c: PortfolioContent }) {
               {filteredInsights.map((post) => (
                 <article
                   key={post.id}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6"
+                  className="rounded-2xl border border-slate-200 bg-white p-6"
                 >
-                  <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
-                      {post.category}
-                    </span>
-                    <h3 className="mt-2.5 text-lg font-bold text-[#0F172A]">{post.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedInsight(post)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B132B] hover:text-[#0F766E]"
-                    >
-                      Read Note
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                    {post.linkedinUrl && (
-                      <a
-                        href={post.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#0B132B]"
-                      >
-                        LinkedIn
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
-                  </div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                    {post.category}
+                  </span>
+                  <h3 className="mt-2.5 text-lg font-bold text-[#0F172A]">{post.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>
                 </article>
               ))}
             </div>
@@ -817,7 +792,6 @@ function Portfolio({ c }: { c: PortfolioContent }) {
           <SectionHeading
             eyebrow="10 — Recognition & Recommendations"
             title={c.recognition.heading}
-            subtitle={c.recognition.subheading}
           />
 
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
@@ -840,15 +814,6 @@ function Portfolio({ c }: { c: PortfolioContent }) {
                 <p className="mt-3 text-sm leading-relaxed text-slate-200">{item.quote}</p>
               </div>
             ))}
-
-            <div className="flex flex-col justify-center rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-7">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
-                Colleague & Client Recommendations
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Genuine recommendations from clients, supervisors, and colleagues are published here once explicit permission is confirmed.
-              </p>
-            </div>
           </div>
         </div>
       </section>
@@ -887,7 +852,7 @@ function Portfolio({ c }: { c: PortfolioContent }) {
                   rel="noopener noreferrer"
                   className="hover:text-white underline"
                 >
-                  linkedin.com/in/favour-nkumeh-750a85339
+                  linkedin.com/in/favournkumeh
                 </a>
               </div>
             </div>
@@ -1126,56 +1091,7 @@ function Portfolio({ c }: { c: PortfolioContent }) {
         </div>
       )}
 
-      {/* INSIGHT READER MODAL */}
-      {selectedInsight && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="insight-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          onClick={() => setSelectedInsight(null)}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
-                  {selectedInsight.category}
-                </span>
-                <h3 id="insight-title" className="mt-2 text-2xl font-bold text-[#0F172A]">
-                  {selectedInsight.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedInsight(null)}
-                aria-label="Close insight"
-                className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:text-[#0F172A]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="mt-5 text-base leading-relaxed text-slate-700">{selectedInsight.body}</p>
-            {selectedInsight.linkedinUrl && (
-              <div className="mt-6 border-t border-slate-100 pt-4">
-                <a
-                  href={selectedInsight.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B132B] hover:text-[#0F766E]"
-                >
-                  View on LinkedIn
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* PRINTABLE CV MODAL (when no external PDF URL is set in Admin) */}
+      {/* PRINTABLE CV MODAL (when no external PDF URL is set) */}
       {cvModalOpen && (
         <div
           role="dialog"
