@@ -25,6 +25,7 @@ function AdminPage() {
   const [ok, setOk] = useState<string | null>(null);
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvUploading, setCvUploading] = useState(false);
+  const [contactEmailInput, setContactEmailInput] = useState("");
 
   useEffect(() => {
     let mounted = true;
@@ -60,6 +61,7 @@ function AdminPage() {
     if (current !== undefined && !text) {
       const initial = current && Object.keys(current).length > 0 ? current : defaultPortfolio;
       setText(JSON.stringify(initial, null, 2));
+      setContactEmailInput(initial?.contact?.email ?? "");
     }
   }, [current, text]);
 
@@ -141,6 +143,30 @@ function AdminPage() {
     }
   };
 
+  const onSaveContactEmail = () => {
+    setErr(null);
+    setOk(null);
+    try {
+      const parsed = JSON.parse(text || "{}");
+      const updated = {
+        ...parsed,
+        contact: {
+          ...(parsed.contact ?? {}),
+          email: contactEmailInput.trim(),
+        },
+      };
+      setText(JSON.stringify(updated, null, 2));
+      save.mutate(updated);
+      setOk(
+        contactEmailInput.trim()
+          ? `Contact email updated to ${contactEmailInput.trim()}. Contact form enquiries will route there when RESEND_API_KEY is set.`
+          : "Contact email cleared.",
+      );
+    } catch (e: any) {
+      setErr("Invalid JSON: " + e.message);
+    }
+  };
+
   const onClearCv = () => {
     setErr(null);
     setOk(null);
@@ -201,6 +227,35 @@ function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-8">
+        <section className="mb-6 rounded-xl border border-white/15 bg-[#162038] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="text-xs uppercase tracking-[0.25em] text-[#C9A227]">Enquiry Inbox Email (Resend)</div>
+              <h2 className="mt-1 text-base font-bold text-white">Where Contact Form Messages Go</h2>
+              <p className="mt-1 text-xs text-slate-300">
+                Any email saved here receives enquiries from your portfolio Contact form (with Reply-To set to the sender).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <input
+                type="email"
+                value={contactEmailInput}
+                onChange={(e) => setContactEmailInput(e.target.value)}
+                placeholder="you@yourdomain.com"
+                className="w-64 rounded-lg border border-white/15 bg-[#0B132B] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-[#C9A227] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={onSaveContactEmail}
+                disabled={!preview || save.isPending}
+                className="rounded-lg bg-[#C9A227] px-4 py-2 text-xs font-semibold text-[#0B132B] hover:bg-[#D8B23A] disabled:opacity-50"
+              >
+                Save Email
+              </button>
+            </div>
+          </div>
+        </section>
+
         <section className="mb-6 rounded-xl border border-white/15 bg-[#162038] p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
