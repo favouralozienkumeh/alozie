@@ -37,7 +37,7 @@ async function resolveRecipientEmail(): Promise<string | undefined> {
 }
 
 export const submitContactEnquiry = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => contactSchema.parse(data))
+  .validator((data: unknown) => contactSchema.parse(data))
   .handler(async ({ data }) => {
     const submittedAt = new Date().toISOString();
     const resendKey = process.env.RESEND_API_KEY?.trim();
