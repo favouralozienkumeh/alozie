@@ -64,38 +64,38 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-white">
+    <div className="min-h-screen bg-[#0B132B] text-white">
       <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-        <Link to="/" className="text-xs uppercase tracking-[0.3em] text-[color:var(--muted-2)] hover:text-[color:var(--ember)]">← Back to portfolio</Link>
+        <Link to="/" className="text-xs uppercase tracking-[0.3em] text-slate-400 hover:text-[#C9A227]">← Back to portfolio</Link>
         <h1 className="mt-6 text-4xl font-bold" style={{ fontFamily: "var(--font-display)" }}>
           {mode === "signin" ? "Admin sign in" : "Create admin account"}
         </h1>
-        <p className="mt-2 text-sm text-[color:var(--muted-2)]">
+        <p className="mt-2 text-sm text-slate-400">
           {mode === "signin" ? "Access the portfolio editor." : "The first account created becomes the admin."}
         </p>
 
         <button onClick={onGoogle}
-          className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-[color:var(--hairline)] bg-[color:var(--card)] px-4 py-3 text-sm font-medium transition-colors hover:border-[color:var(--ember)]">
+          className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#162038] px-4 py-3 text-sm font-medium transition-colors hover:border-[#C9A227]">
           Continue with Google
         </button>
 
-        <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-[color:var(--muted-2)]">
-          <span className="h-px flex-1 bg-[color:var(--hairline)]" /> or <span className="h-px flex-1 bg-[color:var(--hairline)]" />
+        <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-slate-400">
+          <span className="h-px flex-1 bg-white/15" /> or <span className="h-px flex-1 bg-white/15" />
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.25em] text-[color:var(--muted-2)]">Email</span>
+            <span className="text-xs uppercase tracking-[0.25em] text-slate-400">Email</span>
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-[color:var(--hairline)] bg-[color:var(--card)] px-4 py-3 text-sm outline-none focus:border-[color:var(--ember)]" />
+              className="mt-2 w-full rounded-xl border border-white/15 bg-[#162038] px-4 py-3 text-sm outline-none focus:border-[#C9A227]" />
           </label>
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.25em] text-[color:var(--muted-2)]">Password</span>
+            <span className="text-xs uppercase tracking-[0.25em] text-slate-400">Password</span>
             <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-[color:var(--hairline)] bg-[color:var(--card)] px-4 py-3 text-sm outline-none focus:border-[color:var(--ember)]" />
+              className="mt-2 w-full rounded-xl border border-white/15 bg-[#162038] px-4 py-3 text-sm outline-none focus:border-[#C9A227]" />
           </label>
           <button type="submit" disabled={loading}
-            className="w-full rounded-xl bg-[color:var(--ember)] px-4 py-3 text-sm font-semibold text-black transition-colors hover:bg-[color:var(--ember-hi)] disabled:opacity-60">
+            className="w-full rounded-xl bg-[#C9A227] px-4 py-3 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-[#D8B23A] disabled:opacity-60">
             {loading ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
           </button>
         </form>

@@ -25,4 +25,4 @@ export function mergePortfolio(
 }
 
 export { defaultPortfolio };
-export type { PortfolioContent };
+export type { PortfolioContent, InsightItem, ProjectCaseStudy } from "@/data/portfolio";

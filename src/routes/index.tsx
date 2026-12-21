@@ -1,31 +1,74 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import alozieAsset from "@/assets/alozie.png.asset.json";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { defaultPortfolio, mergePortfolio, type PortfolioContent } from "@/data/merge";
 import {
-  ArrowUpRight, ArrowRight, Download, Mail, Phone, Linkedin, MapPin, Calendar,
-  Sparkles, Target, Users, Workflow, FileText, BarChart3, Briefcase, MessageSquare,
-  Database, Search, Chrome, FileSpreadsheet, Headphones, BookOpen, Award,
-  CheckCircle2, Quote, Compass, Layers, Zap, ShieldCheck, Brain, Rocket, Star,
-  Settings, type LucideIcon,
+  defaultPortfolio,
+  mergePortfolio,
+  type InsightItem,
+  type PortfolioContent,
+  type ProjectCaseStudy,
+} from "@/data/merge";
+import { submitContactEnquiry } from "@/functions/contact";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  GraduationCap,
+  Laptop,
+  Lightbulb,
+  Linkedin,
+  Mail,
+  MapPin,
+  Menu,
+  Printer,
+  Send,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  Users,
+  Workflow,
+  X,
+  type LucideIcon,
 } from "lucide-react";
 
-const portrait = alozieAsset.url;
-const OG_IMAGE =
-  "https://id-preview--949dc3cf-3898-498d-abe4-8031334f1686.lovable.app" + portrait;
-
 const iconMap: Record<string, LucideIcon> = {
-  ArrowUpRight, ArrowRight, Download, Mail, Phone, Linkedin, MapPin, Calendar,
-  Sparkles, Target, Users, Workflow, FileText, BarChart3, Briefcase, MessageSquare,
-  Database, Search, Chrome, FileSpreadsheet, Headphones, BookOpen, Award,
-  CheckCircle2, Quote, Compass, Layers, Zap, ShieldCheck, Brain, Rocket, Star,
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  Download,
+  Eye,
+  FileText,
+  GraduationCap,
+  Laptop,
+  Lightbulb,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  Users,
+  Workflow,
 };
-const Icon = ({ name, className }: { name: string; className?: string }) => {
-  const C = iconMap[name] ?? Sparkles;
-  return <C className={className} />;
-};
+
+function Icon({ name, className }: { name: string; className?: string }) {
+  const Component = iconMap[name] ?? Briefcase;
+  return <Component className={className} />;
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,9 +78,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: defaultPortfolio.meta.ogTitle },
       { property: "og:description", content: defaultPortfolio.meta.ogDescription },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image", content: "/alozie.png" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: OG_IMAGE },
+      { name: "twitter:image", content: "/alozie.png" },
     ],
   }),
   component: PortfolioRoute,
@@ -61,650 +104,1161 @@ function PortfolioRoute() {
   return <Portfolio c={data} />;
 }
 
-/* -------------------- helpers -------------------- */
-
-function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            (e.target as HTMLElement).style.opacity = "1";
-            (e.target as HTMLElement).style.transform = "translateY(0)";
-          }
-        });
-      },
-      { threshold: 0.12 },
-    );
-    el.querySelectorAll<HTMLElement>("[data-reveal]").forEach((child, i) => {
-      child.style.opacity = "0";
-      child.style.transform = "translateY(24px)";
-      child.style.transition = `opacity .8s cubic-bezier(.16,1,.3,1) ${i * 60}ms, transform .8s cubic-bezier(.16,1,.3,1) ${i * 60}ms`;
-      io.observe(child);
-    });
-    return () => io.disconnect();
-  }, []);
-  return ref;
+function SectionHeading({
+  eyebrow,
+  title,
+  subtitle,
+  dark = false,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  dark?: boolean;
+}) {
+  return (
+    <div className="max-w-3xl">
+      <div className="flex items-center gap-3">
+        <span className={`h-px w-8 ${dark ? "bg-[#C9A227]" : "bg-[#0F766E]"}`} />
+        <span
+          className={`text-xs font-semibold uppercase tracking-[0.22em] ${
+            dark ? "text-[#C9A227]" : "text-[#0F766E]"
+          }`}
+        >
+          {eyebrow}
+        </span>
+      </div>
+      <h2
+        className={`mt-3 text-3xl font-bold tracking-tight sm:text-4xl ${
+          dark ? "text-white" : "text-[#0F172A]"
+        }`}
+      >
+        {title}
+      </h2>
+      {subtitle && (
+        <p className={`mt-4 text-base leading-relaxed ${dark ? "text-slate-300" : "text-slate-600"}`}>
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
 }
-
-function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
-  const [n, setN] = useState(0);
-  const ref = useRef<HTMLSpanElement | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const io = new IntersectionObserver((ents) => {
-      ents.forEach((e) => {
-        if (e.isIntersecting) {
-          const start = performance.now();
-          const dur = 1400;
-          const tick = (now: number) => {
-            const p = Math.min(1, (now - start) / dur);
-            setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
-            if (p < 1) raf = requestAnimationFrame(tick);
-          };
-          raf = requestAnimationFrame(tick);
-          io.disconnect();
-        }
-      });
-    });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [to]);
-  return <span ref={ref}>{n}{suffix}</span>;
-}
-
-function MagneticButton({
-  children, href, variant = "primary", onClick,
-}: { children: React.ReactNode; href?: string; variant?: "primary" | "ghost"; onClick?: () => void }) {
-  const ref = useRef<HTMLAnchorElement | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const onMove = (e: MouseEvent) => {
-      const r = el.getBoundingClientRect();
-      const x = e.clientX - (r.left + r.width / 2);
-      const y = e.clientY - (r.top + r.height / 2);
-      el.style.transform = `translate(${x * 0.18}px, ${y * 0.25}px)`;
-    };
-    const onLeave = () => { el.style.transform = "translate(0,0)"; };
-    el.addEventListener("mousemove", onMove);
-    el.addEventListener("mouseleave", onLeave);
-    return () => { el.removeEventListener("mousemove", onMove); el.removeEventListener("mouseleave", onLeave); };
-  }, []);
-  const base = "group relative inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium transition-colors duration-300 will-change-transform";
-  const styles = variant === "primary"
-    ? "bg-[color:var(--ember)] text-black hover:bg-[color:var(--ember-hi)]"
-    : "border border-[color:var(--hairline)] text-white hover:border-[color:var(--ember)]";
-  return <a ref={ref} href={href} onClick={onClick} className={`${base} ${styles}`}>{children}</a>;
-}
-
-/* -------------------- main -------------------- */
 
 function Portfolio({ c }: { c: PortfolioContent }) {
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const revealHero = useReveal<HTMLDivElement>();
-  const revealAbout = useReveal<HTMLElement>();
-  const revealServices = useReveal<HTMLElement>();
-  const revealWhy = useReveal<HTMLElement>();
-  const revealProjects = useReveal<HTMLElement>();
-  const revealSkills = useReveal<HTMLElement>();
-  const revealCerts = useReveal<HTMLElement>();
-  const revealTest = useReveal<HTMLElement>();
-  const revealBlog = useReveal<HTMLElement>();
-  const revealResume = useReveal<HTMLElement>();
-  const revealContact = useReveal<HTMLElement>();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy | null>(null);
+  const [selectedInsight, setSelectedInsight] = useState<InsightItem | null>(null);
+  const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [activeInsightCategory, setActiveInsightCategory] = useState("All");
 
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const onMove = (e: MouseEvent) => {
-      el.style.setProperty("--mx", `${e.clientX}px`);
-      el.style.setProperty("--my", `${e.clientY}px`);
-    };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
+  // Contact form state
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactOrg, setContactOrg] = useState("");
+  const [enquiryType, setEnquiryType] = useState(c.contact.enquiryTypes[0] ?? "Business Development");
+  const [contactMessage, setContactMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  const filteredInsights =
+    activeInsightCategory === "All"
+      ? c.insights.items
+      : c.insights.items.filter((item) => item.category === activeInsightCategory);
+
+  const handleCvAction = () => {
+    if (c.contact.resumeUrl) {
+      window.open(c.contact.resumeUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setCvModalOpen(true);
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitStatus(null);
+    setSubmitting(true);
+    try {
+      await submitContactEnquiry({
+        data: {
+          name: contactName,
+          email: contactEmail,
+          organisation: contactOrg,
+          enquiryType,
+          message: contactMessage,
+        },
+      });
+      setSubmitStatus({
+        type: "success",
+        text: "Thank you — your enquiry has been received. I will review it and respond shortly.",
+      });
+      setContactName("");
+      setContactEmail("");
+      setContactOrg("");
+      setContactMessage("");
+    } catch (err: any) {
+      setSubmitStatus({
+        type: "error",
+        text: err?.message || "Unable to submit your enquiry right now. Please try again or reach out via LinkedIn.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div ref={rootRef} className="relative min-h-screen bg-background text-white">
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 opacity-60"
-        style={{ background: "radial-gradient(600px circle at var(--mx,50%) var(--my,20%), rgba(255,106,0,0.10), transparent 60%)" }} />
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <a href="#home" className="flex items-center gap-3 min-w-0">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0B132B] text-xs font-bold tracking-wider text-[#C9A227]">
+              FA
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold text-[#0F172A]">Favour Alozie Nkumeh</div>
+              <div className="hidden text-[11px] font-medium tracking-wider text-[#0F766E] sm:block">
+                THINK. SOLVE. DELIVER.
+              </div>
+            </div>
+          </a>
 
-      <Nav items={c.nav} />
+          <nav aria-label="Primary" className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
+            {c.nav.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="whitespace-nowrap transition-colors hover:text-[#0B132B]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
-      <main className="relative z-10">
-        {/* HERO */}
-        <section ref={revealHero} className="relative overflow-hidden">
-          <div className="absolute inset-0 grid-bg opacity-40" aria-hidden />
-          <div aria-hidden className="absolute -top-32 -left-32 h-[520px] w-[520px] rounded-full blur-3xl animate-ember-pulse"
-            style={{ background: "radial-gradient(closest-side, rgba(255,106,0,0.35), transparent)" }} />
-          <div aria-hidden className="absolute bottom-0 right-0 h-[420px] w-[420px] rounded-full blur-3xl animate-float-y"
-            style={{ background: "radial-gradient(closest-side, rgba(255,138,0,0.25), transparent)" }} />
+          <div className="flex items-center gap-2.5 shrink-0">
+            <a
+              href="#contact"
+              className="hidden whitespace-nowrap rounded-lg bg-[#0B132B] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#162038] sm:inline-flex"
+            >
+              Let's Work Together
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 lg:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
 
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-6 pb-24 pt-32 lg:grid-cols-[1.15fr_0.85fr] lg:pt-40">
+        {/* Tablet & Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="border-t border-slate-200 bg-white px-5 py-4 lg:hidden">
+            <nav className="grid grid-cols-2 gap-2 text-sm font-medium text-slate-700">
+              {c.nav.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-2 transition-colors hover:bg-slate-100"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+              <a
+                href="#contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex-1 rounded-lg bg-[#0B132B] px-4 py-2.5 text-center text-xs font-semibold text-white"
+              >
+                Let's Work Together
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleCvAction();
+                }}
+                className="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-semibold text-[#0F172A]"
+              >
+                Download My CV
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* 1. HERO SECTION */}
+      <section id="home" className="bg-[#0B132B] text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.25fr_0.75fr] lg:py-24">
+          <div className="animate-fade-in">
+            {c.hero.badge && (
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#C9A227]/35 bg-[#162038] px-3.5 py-1.5 text-xs font-medium text-[#E5C158]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C9A227]" />
+                {c.hero.badge}
+              </div>
+            )}
+
+            <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+              {c.hero.headline}
+            </h1>
+
+            <div className="mt-6 max-w-2xl space-y-4 text-base leading-relaxed text-slate-300 sm:text-lg">
+              {c.hero.supportingStatement.split("\n\n").map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+
+            <div className="mt-6 inline-flex items-center gap-3 border-l-2 border-[#C9A227] pl-4">
+              <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#E5C158]">
+                {c.hero.philosophy}
+              </span>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href={c.hero.ctaPrimary.href}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#C9A227] px-5 py-3 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-[#D8B23A]"
+              >
+                {c.hero.ctaPrimary.label}
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={c.hero.ctaSecondary.href}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#C9A227] hover:bg-white/10"
+              >
+                {c.hero.ctaSecondary.label}
+              </a>
+              <button
+                type="button"
+                onClick={handleCvAction}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-white/50 hover:text-white"
+              >
+                <Download className="h-4 w-4" />
+                {c.hero.ctaTertiary.label}
+              </button>
+            </div>
+          </div>
+
+          {/* Portrait Card */}
+          <div className="mx-auto w-full max-w-sm lg:ml-auto">
+            <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#162038] shadow-2xl">
+              <div className="aspect-[4/4.3] w-full overflow-hidden bg-[#111936]">
+                <img
+                  src={c.hero.portraitUrl}
+                  alt={c.hero.portraitAlt}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+              <div className="border-t border-white/10 px-5 py-4">
+                <div className="text-sm font-bold text-white">Favour Alozie Nkumeh</div>
+                <div className="mt-0.5 text-xs text-slate-300">
+                  Business Development & Operations Professional
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. ABOUT ME */}
+      <section id="about" className="border-b border-slate-200 bg-white py-20">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <SectionHeading eyebrow="01 — About Me" title={c.about.heading} />
+            <p className="mt-6 text-lg font-medium leading-relaxed text-[#0F172A]">{c.about.lead}</p>
+            <div className="mt-5 space-y-4 text-base leading-relaxed text-slate-600">
+              {c.about.paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F8FAFC] p-7">
             <div>
-              <div data-reveal className="inline-flex items-center gap-2 rounded-full border border-[color:var(--hairline)] bg-white/[0.02] px-3 py-1.5 text-xs text-[color:var(--muted-2)] backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--ember)] shadow-[0_0_12px_var(--ember)]" />
-                {c.hero.availability}
-              </div>
-
-              <h1 data-reveal className="mt-6 text-balance text-[54px] font-black leading-[0.98] tracking-tight sm:text-[72px] lg:text-[86px]" style={{ fontFamily: "var(--font-display)" }}>
-                {c.hero.greeting} <span className="text-[color:var(--ember)]">{c.hero.firstName}</span><br />{c.hero.lastName}
-              </h1>
-
-              <p data-reveal className="mt-6 max-w-xl text-balance text-[22px] font-medium leading-[1.25] text-white/90 sm:text-[26px]">{c.hero.tagline}</p>
-              <p data-reveal className="mt-5 max-w-xl text-[16px] leading-relaxed text-[color:var(--muted-2)]">{c.hero.intro}</p>
-
-              <div data-reveal className="mt-9 flex flex-wrap items-center gap-3">
-                <MagneticButton href={c.hero.ctaPrimary.href}>{c.hero.ctaPrimary.label} <ArrowRight className="h-4 w-4" /></MagneticButton>
-                <MagneticButton href={c.hero.ctaSecondary.href} variant="ghost"><Download className="h-4 w-4" /> {c.hero.ctaSecondary.label}</MagneticButton>
-                <MagneticButton href={c.hero.ctaTertiary.href} variant="ghost">{c.hero.ctaTertiary.label} <ArrowUpRight className="h-4 w-4" /></MagneticButton>
-              </div>
-
-              <div data-reveal className="mt-12 grid max-w-lg grid-cols-3 gap-8">
-                {c.hero.stats.map((s) => (
-                  <div key={s.label}>
-                    <div className="text-4xl font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
-                      <Counter to={s.n} suffix={s.suffix} />
-                    </div>
-                    <div className="mt-1 text-xs uppercase tracking-[0.2em] text-[color:var(--muted-2)]">{s.label}</div>
-                  </div>
+              <h3 className="text-sm font-bold uppercase tracking-[0.18em] text-[#0F766E]">
+                Who I Partner With
+              </h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Supporting leaders and teams across commercial, operational, and programme environments.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {c.about.audiences.map((aud) => (
+                  <span
+                    key={aud}
+                    className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A]"
+                  >
+                    {aud}
+                  </span>
                 ))}
               </div>
             </div>
 
-            <div data-reveal className="relative mx-auto w-full max-w-md lg:max-w-none">
-              <div className="relative aspect-[4/5] w-full">
-                <div aria-hidden className="absolute -inset-6 rounded-[36px] blur-2xl opacity-60 animate-ember-pulse"
-                  style={{ background: "radial-gradient(closest-side, rgba(255,106,0,0.4), transparent)" }} />
-                <div className="absolute inset-0 rounded-[28px] border border-[color:var(--hairline)] bg-[color:var(--card)] overflow-hidden">
-                  <img src={portrait} alt={`${c.hero.firstName} ${c.hero.lastName}`} className="h-full w-full object-cover" loading="eager" />
-                  <div aria-hidden className="absolute inset-0"
-                    style={{ background: "linear-gradient(180deg, transparent 55%, rgba(5,5,5,0.65) 100%), radial-gradient(120% 60% at 100% 0%, rgba(255,106,0,0.18), transparent 60%)" }} />
-                </div>
-
-                {c.hero.floatCards[0] && (
-                  <div className="absolute -left-6 top-10 hidden animate-float-y rounded-2xl border border-[color:var(--hairline)] bg-[color:var(--card)]/90 px-4 py-3 backdrop-blur sm:block">
-                    <div className="flex items-center gap-3">
-                      <div className="rounded-lg bg-[color:var(--ember)]/15 p-2 text-[color:var(--ember)]"><Icon name={c.hero.floatCards[0].icon} className="h-4 w-4" /></div>
-                      <div><div className="text-xs text-[color:var(--muted-2)]">{c.hero.floatCards[0].label}</div><div className="text-sm font-medium">{c.hero.floatCards[0].value}</div></div>
-                    </div>
-                  </div>
-                )}
-                {c.hero.floatCards[1] && (
-                  <div className="absolute -right-4 bottom-8 hidden animate-float-x rounded-2xl border border-[color:var(--hairline)] bg-[color:var(--card)]/90 px-4 py-3 backdrop-blur sm:block">
-                    <div className="flex items-center gap-3">
-                      <div className="rounded-lg bg-[color:var(--ember)]/15 p-2 text-[color:var(--ember)]"><Icon name={c.hero.floatCards[1].icon} className="h-4 w-4" /></div>
-                      <div><div className="text-xs text-[color:var(--muted-2)]">{c.hero.floatCards[1].label}</div><div className="text-sm font-medium">{c.hero.floatCards[1].value}</div></div>
-                    </div>
-                  </div>
-                )}
-                <svg aria-hidden className="absolute -right-8 -top-8 h-24 w-24 text-[color:var(--ember)] animate-float-y" viewBox="0 0 100 100" fill="none">
-                  <circle cx="50" cy="50" r="46" stroke="currentColor" strokeOpacity="0.4" />
-                  <circle cx="50" cy="50" r="30" stroke="currentColor" strokeOpacity="0.25" />
-                </svg>
+            <div className="mt-8 rounded-xl border border-[#0F766E]/20 bg-[#0F766E]/5 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                Engagement Scope
               </div>
+              <p className="mt-1 text-sm text-slate-700">{c.about.availabilityNote}</p>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="hairline-t hairline-b relative overflow-hidden py-5">
-            <div className="flex w-[200%] animate-marquee gap-14 whitespace-nowrap text-[color:var(--muted-2)]">
-              {[...Array(2)].flatMap((_, k) =>
-                c.hero.marquee.map((t) => (
-                  <span key={`${k}-${t}`} className="text-sm uppercase tracking-[0.3em]">
-                    {t} <span className="mx-6 text-[color:var(--ember)]">✦</span>
+      {/* 3. CORE PROFESSIONAL SERVICES */}
+      <section id="expertise" className="border-b border-slate-200 bg-[#F8FAFC] py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="02 — Core Expertise"
+            title={c.services.heading}
+            subtitle={c.services.subheading}
+          />
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {c.services.categories.map((cat) => (
+              <article
+                key={cat.code}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 shadow-xs transition-shadow hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#0B132B] text-[#C9A227]">
+                      <Icon name={cat.icon} className="h-5 w-5" />
+                    </div>
+                    <span className="text-xs font-bold tracking-widest text-slate-400">{cat.code}</span>
+                  </div>
+
+                  <h3 className="mt-5 text-xl font-bold text-[#0F172A]">{cat.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#0F766E] font-medium">{cat.value}</p>
+
+                  <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                    {cat.items.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-sm text-slate-600">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. PROFESSIONAL EXPERIENCE & CAREER TIMELINE */}
+      <section id="experience" className="border-b border-slate-200 bg-white py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="03 — Experience"
+            title={c.experience.heading}
+            subtitle={c.experience.subheading}
+          />
+          <p className="mt-3 text-xs text-slate-500">{c.experience.note}</p>
+
+          <div className="mt-10 space-y-6">
+            {c.experience.items.map((exp, idx) => (
+              <div
+                key={`${exp.organisation}-${idx}`}
+                className="relative rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-7"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="text-xl font-bold text-[#0F172A]">{exp.role}</h3>
+                      {exp.recognition && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C9A227]/15 px-3 py-0.5 text-xs font-semibold text-[#947110]">
+                          <Award className="h-3.5 w-3.5" />
+                          {exp.recognition}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-[#0F766E]">
+                      {exp.organisation} · <span className="font-normal text-slate-500">{exp.location}</span>
+                    </div>
+                  </div>
+
+                  <span className="rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+                    {exp.period || "Verified Role"}
                   </span>
-                )),
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-slate-700">{exp.summary}</p>
+
+                <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {exp.highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-2 text-sm text-slate-600">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B132B]" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. SELECTED PROJECTS & PROFESSIONAL CONTRIBUTIONS */}
+      <section id="projects" className="border-b border-slate-200 bg-[#F8FAFC] py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="04 — Selected Projects"
+            title={c.projects.heading}
+            subtitle={c.projects.subheading}
+          />
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {c.projects.items.map((proj) => (
+              <article
+                key={proj.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#0B132B]/40 hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-md bg-[#0F766E]/10 px-2.5 py-1 text-xs font-semibold text-[#0F766E]">
+                      {proj.category}
+                    </span>
+                    <span className="text-xs font-medium text-slate-500">{proj.organisation}</span>
+                  </div>
+
+                  <h3 className="mt-4 text-lg font-bold text-[#0F172A]">{proj.engagement}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{proj.context}</p>
+
+                  <div className="mt-4 border-t border-slate-100 pt-4">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Outcome / Lesson
+                    </div>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700">{proj.outcomes}</p>
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {proj.tools.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(proj)}
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B132B] hover:text-[#0F766E]"
+                  >
+                    Read Case Study
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. LEADERSHIP, INITIATIVE & COMMUNITY IMPACT */}
+      <section id="leadership" className="bg-[#0B132B] py-20 text-white">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="05 — Leadership & Impact"
+            title={c.leadership.heading}
+            subtitle={c.leadership.subheading}
+            dark
+          />
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            {c.leadership.items.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-white/15 bg-[#162038] p-7"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#E5C158]">
+                    {item.organisation} · {item.period}
+                  </span>
+                  {item.badge && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9A227]/20 px-3 py-1 text-xs font-semibold text-[#E5C158]">
+                      <Award className="h-3.5 w-3.5" />
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="mt-4 text-xl font-bold text-white">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.description}</p>
+
+                <ul className="mt-5 space-y-2.5">
+                  {item.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2.5 text-sm text-slate-200">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. SKILLS & PROFESSIONAL COMPETENCIES */}
+      <section id="skills" className="border-b border-slate-200 bg-white py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="06 — Competencies"
+            title={c.skills.heading}
+            subtitle={c.skills.subheading}
+          />
+
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {c.skills.categories.map((cat) => (
+              <div
+                key={cat.title}
+                className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B132B] text-[#C9A227]">
+                    <Icon name={cat.icon} className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#0F172A]">{cat.title}</h3>
+                    {cat.note && <p className="text-[11px] text-slate-500">{cat.note}</p>}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {cat.items.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. EDUCATION & PROFESSIONAL DEVELOPMENT */}
+      <section id="education" className="border-b border-slate-200 bg-[#F8FAFC] py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="07 — Education & Development"
+            title={c.education.heading}
+            subtitle={c.education.subheading}
+          />
+
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            {c.education.items.map((edu) => (
+              <div
+                key={edu.title}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
+                        edu.status === "Completed"
+                          ? "bg-[#0F766E]/10 text-[#0F766E]"
+                          : edu.status === "In Progress"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {edu.status}
+                    </span>
+                    <span className="text-xs font-medium text-slate-500">{edu.period}</span>
+                  </div>
+
+                  <h3 className="mt-3 text-lg font-bold text-[#0F172A]">{edu.title}</h3>
+                  <div className="mt-1 text-sm font-medium text-[#0F766E]">{edu.institution}</div>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{edu.details}</p>
+                </div>
+
+                {edu.certificateUrl && (
+                  <div className="mt-4 pt-3 border-t border-slate-100">
+                    <a
+                      href={edu.certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B132B] hover:text-[#0F766E]"
+                    >
+                      View Supporting Certificate
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. PROFESSIONAL VALUES */}
+      <section id="values" className="border-b border-slate-200 bg-white py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="08 — Professional Values"
+            title={c.values.heading}
+            subtitle={c.values.subheading}
+          />
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {c.values.items.map((val) => (
+              <div
+                key={val.title}
+                className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5"
+              >
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F766E]/10 text-[#0F766E]">
+                  <Icon name={val.icon} className="h-4 w-4" />
+                </div>
+                <h3 className="mt-3.5 text-base font-bold text-[#0F172A]">{val.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{val.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. THOUGHT LEADERSHIP & INSIGHTS */}
+      <section id="insights" className="border-b border-slate-200 bg-[#F8FAFC] py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              eyebrow="09 — Insights"
+              title={c.insights.heading}
+              subtitle={c.insights.subheading}
+            />
+            <a
+              href={c.insights.linkedinProfileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#0B132B]"
+            >
+              <Linkedin className="h-4 w-4 text-[#0B132B]" />
+              Connect on LinkedIn
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+
+          <div className="mt-8 flex flex-wrap gap-2">
+            {c.insights.categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveInsightCategory(cat)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  activeInsightCategory === cat
+                    ? "bg-[#0B132B] text-white"
+                    : "border border-slate-200 bg-white text-slate-600 hover:border-slate-400"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {filteredInsights.length === 0 ? (
+            <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+              No articles published in "{activeInsightCategory}" yet.
+            </div>
+          ) : (
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {filteredInsights.map((post) => (
+                <article
+                  key={post.id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6"
+                >
+                  <div>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                      {post.category}
+                    </span>
+                    <h3 className="mt-2.5 text-lg font-bold text-[#0F172A]">{post.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedInsight(post)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B132B] hover:text-[#0F766E]"
+                    >
+                      Read Note
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                    {post.linkedinUrl && (
+                      <a
+                        href={post.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#0B132B]"
+                      >
+                        LinkedIn
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 11. TESTIMONIALS & RECOGNITION */}
+      <section id="recognition" className="border-b border-slate-200 bg-white py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionHeading
+            eyebrow="10 — Recognition & Recommendations"
+            title={c.recognition.heading}
+            subtitle={c.recognition.subheading}
+          />
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            {c.recognition.items.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-[#C9A227]/40 bg-[#0B132B] p-7 text-white"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9A227]/20 px-3 py-1 text-xs font-semibold text-[#E5C158]">
+                    <Award className="h-3.5 w-3.5" />
+                    {item.type} · {item.year}
+                  </span>
+                  {item.verified && (
+                    <span className="text-xs font-medium text-slate-300">Verified Recognition</span>
+                  )}
+                </div>
+                <h3 className="mt-4 text-xl font-bold text-white">{item.title}</h3>
+                <div className="mt-1 text-sm font-medium text-[#E5C158]">{item.issuer}</div>
+                <p className="mt-3 text-sm leading-relaxed text-slate-200">{item.quote}</p>
+              </div>
+            ))}
+
+            <div className="flex flex-col justify-center rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-7">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                Colleague & Client Recommendations
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Genuine recommendations from clients, supervisors, and colleagues are published here once explicit permission is confirmed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. CONTACT & PROFESSIONAL ENGAGEMENT */}
+      <section id="contact" className="bg-[#0B132B] py-20 text-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.95fr_1.05fr]">
+          <div>
+            <SectionHeading
+              eyebrow="11 — Contact & Engagement"
+              title={c.contact.heading}
+              subtitle={c.contact.subheading}
+              dark
+            />
+
+            <div className="mt-8 space-y-4 text-sm text-slate-300">
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A227]" />
+                <span>{c.contact.location}</span>
+              </div>
+
+              {c.contact.email && (
+                <div className="flex items-center gap-3">
+                  <Mail className="h-4 w-4 shrink-0 text-[#C9A227]" />
+                  <a href={`mailto:${c.contact.email}`} className="hover:text-white underline">
+                    {c.contact.email}
+                  </a>
+                </div>
+              )}
+
+              <div className="flex items-center gap-3">
+                <Linkedin className="h-4 w-4 shrink-0 text-[#C9A227]" />
+                <a
+                  href={c.contact.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white underline"
+                >
+                  linkedin.com/in/favour-nkumeh-750a85339
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleCvAction}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#C9A227] px-5 py-3 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-[#D8B23A]"
+              >
+                <Download className="h-4 w-4" />
+                Download My CV
+              </button>
+
+              <a
+                href={c.contact.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#C9A227]"
+              >
+                <Linkedin className="h-4 w-4" />
+                LinkedIn Profile
+              </a>
+
+              {c.contact.scheduleUrl && (
+                <a
+                  href={c.contact.scheduleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-[#C9A227]"
+                >
+                  <Calendar className="h-4 w-4" />
+                  Book a Meeting
+                </a>
               )}
             </div>
           </div>
-        </section>
 
-        {/* ABOUT */}
-        <section id="about" ref={revealAbout} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="01" t="About" />
-          <div className="mt-10 grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-            <div data-reveal>
-              <h2 className="text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
-                {c.about.heading} <span className="text-[color:var(--ember)]">{c.about.highlightWord}</span>.
-              </h2>
-              <p className="mt-6 text-[color:var(--muted-2)]">{c.about.body}</p>
-              <div className="mt-8 grid grid-cols-2 gap-4">
-                {c.about.miniCards.map((m) => (
-                  <div key={m.title} className="rounded-2xl border border-[color:var(--hairline)] bg-[color:var(--card)] p-4">
-                    <Icon name={m.icon} className="h-5 w-5 text-[color:var(--ember)]" />
-                    <div className="mt-3 text-sm font-semibold">{m.title}</div>
-                    <div className="text-xs text-[color:var(--muted-2)]">{m.description}</div>
-                  </div>
-                ))}
+          {/* Interactive Contact Form */}
+          <form
+            onSubmit={handleContactSubmit}
+            className="rounded-2xl border border-white/15 bg-[#162038] p-6 sm:p-8"
+          >
+            <h3 className="text-lg font-bold text-white">Send an Enquiry</h3>
+            <p className="mt-1 text-xs text-slate-300">
+              Select the area you need support with and share brief details.
+            </p>
+
+            <div className="mt-6 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-medium text-slate-300">Full Name *</span>
+                  <input
+                    type="text"
+                    required
+                    value={contactName}
+                    onChange={(e) => setContactName(e.target.value)}
+                    placeholder="Your name"
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B132B] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#C9A227] focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-medium text-slate-300">Email Address *</span>
+                  <input
+                    type="email"
+                    required
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B132B] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#C9A227] focus:outline-none"
+                  />
+                </label>
               </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-xs font-medium text-slate-300">Organisation (Optional)</span>
+                  <input
+                    type="text"
+                    value={contactOrg}
+                    onChange={(e) => setContactOrg(e.target.value)}
+                    placeholder="Company or team"
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B132B] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#C9A227] focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-xs font-medium text-slate-300">Enquiry Type *</span>
+                  <select
+                    value={enquiryType}
+                    onChange={(e) => setEnquiryType(e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B132B] px-3.5 py-2.5 text-sm text-white focus:border-[#C9A227] focus:outline-none"
+                  >
+                    {c.contact.enquiryTypes.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="text-xs font-medium text-slate-300">Message *</span>
+                <textarea
+                  required
+                  rows={4}
+                  minLength={10}
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  placeholder="Share your business priority, project scope, or role details..."
+                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0B132B] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#C9A227] focus:outline-none"
+                />
+              </label>
+
+              {submitStatus && (
+                <div
+                  role="status"
+                  className={`rounded-lg border px-4 py-3 text-xs leading-relaxed ${
+                    submitStatus.type === "success"
+                      ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-200"
+                      : "border-red-400/40 bg-red-500/10 text-red-200"
+                  }`}
+                >
+                  {submitStatus.text}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#C9A227] px-5 py-3 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-[#D8B23A] disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" />
+                {submitting ? "Sending Enquiry…" : "Submit Enquiry"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t border-white/10 bg-[#080E20] py-10 text-slate-400">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
+          <div>
+            <div className="text-sm font-bold text-white">{c.footer.name}</div>
+            <div className="mt-0.5 text-xs text-slate-400">{c.footer.positioning}</div>
+            <div className="mt-1 text-[11px] font-semibold tracking-[0.22em] text-[#C9A227]">
+              {c.footer.philosophy}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5 text-xs">
+            {c.nav.map((item) => (
+              <a key={item.href} href={item.href} className="hover:text-white">
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </footer>
+
+      {/* CASE STUDY MODAL */}
+      {selectedProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="case-study-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="rounded-md bg-[#0F766E]/10 px-2.5 py-1 text-xs font-semibold text-[#0F766E]">
+                  {selectedProject.category} · {selectedProject.organisation}
+                </span>
+                <h3 id="case-study-title" className="mt-3 text-2xl font-bold text-[#0F172A]">
+                  {selectedProject.engagement}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close case study"
+                className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:text-[#0F172A]"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            <div data-reveal className="relative">
-              <div className="glass rounded-3xl p-8">
-                <h3 className="text-lg font-semibold text-[color:var(--ember)]">Mission</h3>
-                <p className="mt-2 text-lg text-white/90">{c.about.mission}</p>
-                <div className="my-8 h-px bg-[color:var(--hairline)]" />
-                <h3 className="text-lg font-semibold text-[color:var(--ember)]">Leadership philosophy</h3>
-                <p className="mt-2 text-[color:var(--muted-2)]">{c.about.philosophy}</p>
+            <div className="mt-6 space-y-5 text-sm leading-relaxed text-slate-700">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Business / Organisational Context
+                </div>
+                <p className="mt-1">{selectedProject.context}</p>
               </div>
-
-              <div className="mt-10">
-                <h3 className="text-sm uppercase tracking-[0.25em] text-[color:var(--muted-2)]">Career journey</h3>
-                <ol className="mt-6 space-y-6 border-l border-[color:var(--hairline)] pl-6">
-                  {c.about.timeline.map((s) => (
-                    <li key={s.year + s.title} className="relative">
-                      <span className="absolute -left-[31px] top-1.5 grid h-4 w-4 place-items-center rounded-full bg-[color:var(--ember)] shadow-[0_0_18px_var(--ember)]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-black" />
-                      </span>
-                      <div className="flex items-baseline gap-3">
-                        <span className="text-[color:var(--ember)]" style={{ fontFamily: "var(--font-display)" }}>{s.year}</span>
-                        <span className="font-medium">{s.title}</span>
-                      </div>
-                      <p className="mt-1 text-sm text-[color:var(--muted-2)]">{s.description}</p>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Challenge / Objective
+                </div>
+                <p className="mt-1">{selectedProject.challenge}</p>
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  My Responsibility
+                </div>
+                <p className="mt-1">{selectedProject.responsibility}</p>
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Actions & Approach
+                </div>
+                <ul className="mt-2 space-y-1.5">
+                  {selectedProject.actions.map((a) => (
+                    <li key={a} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" />
+                      <span>{a}</span>
                     </li>
                   ))}
-                </ol>
+                </ul>
+              </div>
+              <div className="rounded-xl border border-[#0F766E]/20 bg-[#0F766E]/5 p-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">
+                  Outcomes & Lessons
+                </div>
+                <p className="mt-1 text-[#0F172A]">{selectedProject.outcomes}</p>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* SERVICES */}
-        <section id="expertise" ref={revealServices} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="02" t="Professional Expertise" />
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-            <h2 data-reveal className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.services.heading}</h2>
-            <p data-reveal className="max-w-sm text-[color:var(--muted-2)]">{c.services.subheading}</p>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {c.services.items.map((s, i) => (
-              <div key={s.title} data-reveal
-                className={`group relative overflow-hidden rounded-2xl border border-[color:var(--hairline)] bg-[color:var(--card)] p-6 transition-all duration-500 hover:-translate-y-1 hover:border-[color:var(--ember)]/70 ${i % 5 === 0 ? "lg:row-span-2" : ""}`}>
-                <div aria-hidden className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                  style={{ background: "linear-gradient(135deg, rgba(255,106,0,0.15), transparent 40%)" }} />
-                <div className="relative flex items-start justify-between">
-                  <span className="text-4xl font-black text-white/10" style={{ fontFamily: "var(--font-display)" }}>{s.n}</span>
-                  <Icon name={s.icon} className="h-6 w-6 text-[color:var(--ember)]" />
-                </div>
-                <h3 className="relative mt-6 text-xl font-semibold">{s.title}</h3>
-                <p className="relative mt-2 text-sm text-[color:var(--muted-2)]">{s.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* WHY */}
-        <section id="why" ref={revealWhy} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="03" t="Why Work With Me" />
-          <h2 data-reveal className="mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.values.heading}</h2>
-
-          <div className="mt-16 space-y-10">
-            {c.values.items.map((v, i) => (
-              <div key={v.title} data-reveal className={`grid items-center gap-6 sm:grid-cols-[80px_1fr_1fr] ${i % 2 === 1 ? "sm:[&>*:nth-child(2)]:order-3" : ""}`}>
-                <div className="grid h-16 w-16 place-items-center rounded-2xl border border-[color:var(--hairline)] bg-[color:var(--card)] text-[color:var(--ember)]">
-                  <Icon name={v.icon} className="h-6 w-6" />
-                </div>
-                <div>
-                  <div className="text-xs uppercase tracking-[0.25em] text-[color:var(--muted-2)]">0{i + 1}</div>
-                  <h3 className="mt-1 text-2xl font-semibold">{v.title}</h3>
-                </div>
-                <p className="text-[color:var(--muted-2)]">{v.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* PROJECTS */}
-        <section id="projects" ref={revealProjects} className="relative overflow-hidden py-28">
-          <div className="mx-auto max-w-7xl px-6">
-            <SectionLabel n="04" t="Featured Projects" />
-            <h2 data-reveal className="mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.projects.heading}</h2>
-          </div>
-
-          <div className="mx-auto mt-20 max-w-7xl space-y-24 px-6">
-            {c.projects.items.map((p, i) => (
-              <article key={p.title} data-reveal className="group grid gap-10 lg:grid-cols-2 lg:items-center">
-                <div className={`relative aspect-[4/3] overflow-hidden rounded-3xl border border-[color:var(--hairline)] bg-[color:var(--card)] ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                  <ProjectVisual index={i} />
-                </div>
-                <div>
-                  <div className="text-xs uppercase tracking-[0.3em] text-[color:var(--ember)]">{p.tag}</div>
-                  <h3 className="mt-3 text-3xl font-bold sm:text-4xl">{p.title}</h3>
-                  <p className="mt-4 text-[color:var(--muted-2)]">{p.overview}</p>
-
-                  <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-                    <Field k="Objectives" v={p.objectives} />
-                    <Field k="Challenges" v={p.challenges} />
-                    <Field k="Solution" v={p.solution} />
-                    <Field k="Outcome" v={p.outcome} />
-                  </dl>
-
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {p.tools.map((t) => (
-                      <span key={t} className="rounded-full border border-[color:var(--hairline)] bg-white/[0.02] px-3 py-1 text-xs text-white/80">{t}</span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* SKILLS */}
-        <section id="skills" ref={revealSkills} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="05" t="Skills" />
-          <h2 data-reveal className="mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.skills.heading}</h2>
-          <div className="mt-14 grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
-            {c.skills.items.map((s) => <SkillRing key={s.title} label={s.title} value={s.value} />)}
-          </div>
-        </section>
-
-        {/* CERTIFICATIONS */}
-        <section id="certs" ref={revealCerts} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="06" t="Certifications & Learning" />
-          <h2 data-reveal className="mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.certifications.heading}</h2>
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            {c.certifications.items.map((cert, i) => (
-              <div key={cert.title + i} data-reveal
-                className="group flex items-start gap-6 rounded-2xl border border-[color:var(--hairline)] bg-[color:var(--card)] p-6 transition-colors hover:border-[color:var(--ember)]/60">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[color:var(--ember)]/10 text-[color:var(--ember)]">
-                  <Award className="h-6 w-6" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-lg font-semibold">{cert.title}</h3>
-                    <span className="text-sm text-[color:var(--ember)]" style={{ fontFamily: "var(--font-display)" }}>{cert.year}</span>
-                  </div>
-                  <p className="mt-1 text-sm text-[color:var(--muted-2)]">{cert.by}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* TESTIMONIALS */}
-        <section id="testimonials" ref={revealTest} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="07" t="Testimonials" />
-          <h2 data-reveal className="mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.testimonials.heading}</h2>
-          <TestimonialSlider items={c.testimonials.items} />
-        </section>
-
-        {/* BLOG */}
-        <section id="blog" ref={revealBlog} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="08" t="Insights" />
-          <h2 data-reveal className="mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.blog.heading}</h2>
-          <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {c.blog.items.map((p) => (
-              <article key={p.title} data-reveal className="group flex h-full flex-col rounded-2xl border border-[color:var(--hairline)] bg-[color:var(--card)] p-6 transition-all hover:-translate-y-1 hover:border-[color:var(--ember)]/70">
-                <BookOpen className="h-5 w-5 text-[color:var(--ember)]" />
-                <h3 className="mt-4 text-xl font-semibold">{p.title}</h3>
-                <p className="mt-2 flex-1 text-sm text-[color:var(--muted-2)]">{p.excerpt}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* RESUME */}
-        <section id="resume" ref={revealResume} className="mx-auto max-w-7xl px-6 py-28">
-          <SectionLabel n="09" t="Resume" />
-          <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-            <div data-reveal>
-              <h2 className="text-balance text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{c.resume.heading}</h2>
-              <p className="mt-6 text-[color:var(--muted-2)]">{c.resume.body}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <MagneticButton href={c.contact.resumeUrl}><Download className="h-4 w-4" /> Download Resume</MagneticButton>
-                <MagneticButton href="#contact" variant="ghost">Request references <ArrowUpRight className="h-4 w-4" /></MagneticButton>
-              </div>
-            </div>
-
-            <div data-reveal className="glass rounded-3xl p-8">
-              <ResumeBlock title="Experience" items={c.resume.experience} />
-              <ResumeBlock title="Education" items={c.resume.education} />
-              <ResumeBlock title="Core skills" items={c.resume.coreSkills} />
-              <ResumeBlock title="Achievements" items={c.resume.achievements} />
-            </div>
-          </div>
-        </section>
-
-        {/* CONTACT */}
-        <section id="contact" ref={revealContact} className="relative overflow-hidden py-32">
-          <div aria-hidden className="absolute inset-0 opacity-70"
-            style={{ background: "radial-gradient(60% 50% at 50% 40%, rgba(255,106,0,0.18), transparent 70%)" }} />
-          <div className="relative mx-auto max-w-5xl px-6 text-center">
-            <SectionLabel n="10" t="Contact" center />
-            <h2 data-reveal className="mt-6 text-balance text-5xl font-bold leading-[1.02] sm:text-6xl lg:text-7xl">
-              {c.contact.heading} <span className="text-[color:var(--ember)]">{c.contact.highlightWord}</span> together.
-            </h2>
-            <p data-reveal className="mx-auto mt-6 max-w-2xl text-[color:var(--muted-2)]">{c.contact.body}</p>
-            <div data-reveal className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              <MagneticButton href={`mailto:${c.contact.email}`}><Mail className="h-4 w-4" /> Email me</MagneticButton>
-              <MagneticButton href={c.contact.scheduleUrl} variant="ghost"><Calendar className="h-4 w-4" /> Schedule a meeting</MagneticButton>
-              <MagneticButton href={c.contact.resumeUrl} variant="ghost"><Download className="h-4 w-4" /> Download CV</MagneticButton>
-              <MagneticButton href={c.contact.linkedin} variant="ghost"><Linkedin className="h-4 w-4" /> LinkedIn</MagneticButton>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <Footer c={c} />
-    </div>
-  );
-}
-
-/* -------------------- small components -------------------- */
-
-function Nav({ items }: { items: PortfolioContent["nav"] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-[color:var(--hairline)] bg-black/40 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <a href="#" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[color:var(--ember)] text-black">
-            <span className="text-sm font-black" style={{ fontFamily: "var(--font-display)" }}>N</span>
-          </span>
-          <span className="text-sm font-semibold tracking-tight">Nkumeh Favour Alozie</span>
-        </a>
-        <nav className="hidden items-center gap-8 md:flex">
-          {items.map((it) => (
-            <a key={it.label} href={it.href} className="text-sm text-[color:var(--muted-2)] transition-colors hover:text-white">{it.label}</a>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-3 md:flex">
-          <Link to="/admin" className="rounded-full border border-[color:var(--hairline)] p-2 text-white/60 transition-colors hover:border-[color:var(--ember)] hover:text-[color:var(--ember)]" aria-label="Admin">
-            <Settings className="h-4 w-4" />
-          </Link>
-          <a href="#contact" className="rounded-full border border-[color:var(--hairline)] px-4 py-2 text-sm transition-colors hover:border-[color:var(--ember)] hover:text-[color:var(--ember)]">Hire me</a>
-        </div>
-        <button aria-label="Toggle menu" onClick={() => setOpen((v) => !v)} className="md:hidden rounded-md border border-[color:var(--hairline)] p-2">
-          <span className="block h-0.5 w-5 bg-white" /><span className="mt-1 block h-0.5 w-5 bg-white" />
-        </button>
-      </div>
-      {open && (
-        <div className="border-t border-[color:var(--hairline)] bg-black/80 md:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-4">
-            {items.map((it) => (
-              <a key={it.label} href={it.href} onClick={() => setOpen(false)} className="text-base text-white/90">{it.label}</a>
-            ))}
-            <Link to="/admin" onClick={() => setOpen(false)} className="text-base text-white/90">Admin</Link>
           </div>
         </div>
       )}
-    </header>
-  );
-}
 
-function SectionLabel({ n, t, center = false }: { n: string; t: string; center?: boolean }) {
-  return (
-    <div data-reveal className={`flex items-center gap-3 text-xs uppercase tracking-[0.4em] text-[color:var(--muted-2)] ${center ? "justify-center" : ""}`}>
-      <span className="text-[color:var(--ember)]">{n}</span>
-      <span className="h-px w-10 bg-[color:var(--hairline)]" />
-      <span>{t}</span>
-    </div>
-  );
-}
-
-function Field({ k, v }: { k: string; v: string }) {
-  return (
-    <div>
-      <dt className="text-xs uppercase tracking-[0.25em] text-[color:var(--ember)]">{k}</dt>
-      <dd className="mt-1 text-sm text-white/85">{v}</dd>
-    </div>
-  );
-}
-
-function ProjectVisual({ index }: { index: number }) {
-  return (
-    <div className="relative h-full w-full">
-      <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, hsl(24 90% 12%), hsl(24 90% 4%))` }} />
-      <div className="absolute inset-0 grid-bg opacity-40" />
-      <svg viewBox="0 0 400 300" className="absolute inset-0 h-full w-full">
-        <defs>
-          <linearGradient id={`g${index}`} x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#FF6A00" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#FF8A00" stopOpacity="0.2" />
-          </linearGradient>
-        </defs>
-        {index % 3 === 0 && (<>
-          <rect x="40" y="60" width="140" height="80" rx="10" fill={`url(#g${index})`} opacity="0.7" />
-          <rect x="40" y="160" width="90" height="14" rx="4" fill="#fff" opacity="0.15" />
-          <rect x="40" y="184" width="140" height="10" rx="4" fill="#fff" opacity="0.1" />
-          <rect x="220" y="60" width="140" height="180" rx="12" fill="#fff" opacity="0.05" />
-          <circle cx="290" cy="150" r="52" stroke="#FF6A00" strokeWidth="6" fill="none" strokeDasharray="220" strokeDashoffset="60" />
-        </>)}
-        {index % 3 === 1 && (<>
-          <path d="M20 240 L80 180 L140 210 L200 130 L260 160 L320 90 L380 120" stroke={`url(#g${index})`} strokeWidth="4" fill="none" />
-          {[80,140,200,260,320,380].map((x,i)=>(<circle key={i} cx={x} cy={[180,210,130,160,90,120][i]} r="5" fill="#FF6A00"/>))}
-        </>)}
-        {index % 3 === 2 && (<>{Array.from({ length: 6 }).map((_, r) => Array.from({ length: 8 }).map((_, cc) => (
-          <rect key={`${r}-${cc}`} x={30 + cc * 44} y={40 + r * 36} width="36" height="28" rx="4" fill={(r + cc) % 5 === 0 ? "#FF6A00" : "#fff"} fillOpacity={(r + cc) % 5 === 0 ? 0.9 : 0.06} />
-        )))}</>)}
-      </svg>
-    </div>
-  );
-}
-
-function SkillRing({ label, value }: { label: string; value: number }) {
-  const ref = useRef<SVGCircleElement | null>(null);
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => { if (e.isIntersecting) { setVal(value); io.disconnect(); } });
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [value]);
-  const r = 42;
-  const c = 2 * Math.PI * r;
-  const off = c - (val / 100) * c;
-  return (
-    <div className="flex flex-col items-center text-center">
-      <div className="relative h-28 w-28">
-        <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r={r} stroke="rgba(255,255,255,0.08)" strokeWidth="6" fill="none" />
-          <circle ref={ref} cx="50" cy="50" r={r} stroke="url(#ring)" strokeWidth="6" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={off} style={{ transition: "stroke-dashoffset 1.6s cubic-bezier(.16,1,.3,1)" }} />
-          <defs><linearGradient id="ring" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#FF6A00" /><stop offset="1" stopColor="#FF8A00" /></linearGradient></defs>
-        </svg>
-        <div className="absolute inset-0 grid place-items-center text-lg font-semibold">{val}%</div>
-      </div>
-      <div className="mt-3 text-sm text-white/85">{label}</div>
-    </div>
-  );
-}
-
-function TestimonialSlider({ items }: { items: { quote: string; name: string; role: string }[] }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (items.length <= 1) return;
-    const id = setInterval(() => setI((v) => (v + 1) % items.length), 6000);
-    return () => clearInterval(id);
-  }, [items.length]);
-  const t = items[i];
-  if (!t) return null;
-  return (
-    <div className="relative mt-14">
-      <div className="glass overflow-hidden rounded-3xl p-10 sm:p-14">
-        <Quote className="h-8 w-8 text-[color:var(--ember)]" />
-        <p key={i} className="mt-6 animate-reveal-up text-balance text-2xl leading-snug text-white sm:text-3xl">"{t.quote}"</p>
-        <div className="mt-8 flex items-center justify-between">
-          <div>
-            <div className="font-semibold">{t.name}</div>
-            <div className="text-sm text-[color:var(--muted-2)]">{t.role}</div>
-          </div>
-          <div className="flex gap-2">
-            {items.map((_, idx) => (
-              <button key={idx} onClick={() => setI(idx)} aria-label={`Testimonial ${idx + 1}`}
-                className={`h-1.5 rounded-full transition-all ${idx === i ? "w-8 bg-[color:var(--ember)]" : "w-3 bg-white/20 hover:bg-white/40"}`} />
-            ))}
+      {/* INSIGHT READER MODAL */}
+      {selectedInsight && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="insight-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          onClick={() => setSelectedInsight(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#0F766E]">
+                  {selectedInsight.category}
+                </span>
+                <h3 id="insight-title" className="mt-2 text-2xl font-bold text-[#0F172A]">
+                  {selectedInsight.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedInsight(null)}
+                aria-label="Close insight"
+                className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:text-[#0F172A]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-5 text-base leading-relaxed text-slate-700">{selectedInsight.body}</p>
+            {selectedInsight.linkedinUrl && (
+              <div className="mt-6 border-t border-slate-100 pt-4">
+                <a
+                  href={selectedInsight.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B132B] hover:text-[#0F766E]"
+                >
+                  View on LinkedIn
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </div>
+            )}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
+      )}
 
-function ResumeBlock({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div className="mb-6 last:mb-0">
-      <h3 className="text-xs uppercase tracking-[0.25em] text-[color:var(--ember)]">{title}</h3>
-      <ul className="mt-3 space-y-2">
-        {items.map((i) => (
-          <li key={i} className="flex items-start gap-2 text-sm text-white/85">
-            <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[color:var(--ember)]" />{i}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+      {/* PRINTABLE CV MODAL (when no external PDF URL is set in Admin) */}
+      {cvModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cv-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          onClick={() => setCvModalOpen(false)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <h3 id="cv-modal-title" className="text-2xl font-bold text-[#0F172A]">
+                  Favour Alozie Nkumeh — Curriculum Vitae
+                </h3>
+                <p className="mt-1 text-sm text-[#0F766E]">
+                  Business Development & Operations Professional · Think. Solve. Deliver.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B132B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#162038]"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Print / Save PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCvModalOpen(false)}
+                  aria-label="Close CV preview"
+                  className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:text-[#0F172A]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
 
-function Footer({ c }: { c: PortfolioContent }) {
-  return (
-    <footer className="hairline-t relative mt-10">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.2fr_1fr_1fr]">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[color:var(--ember)] text-black">
-              <span className="text-sm font-black" style={{ fontFamily: "var(--font-display)" }}>N</span>
-            </span>
-            <span className="font-semibold">Nkumeh Favour Alozie</span>
+            <div className="mt-5 space-y-6 text-sm text-slate-700">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Profile</h4>
+                <p className="mt-1.5 leading-relaxed">{c.about.lead}</p>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Verified Experience
+                </h4>
+                <div className="mt-2 space-y-3">
+                  {c.experience.items.map((exp, i) => (
+                    <div key={i} className="rounded-lg border border-slate-200 p-3.5">
+                      <div className="flex flex-wrap justify-between gap-2 font-semibold text-[#0F172A]">
+                        <span>
+                          {exp.role} — {exp.organisation}
+                        </span>
+                        {exp.period && <span className="text-xs text-slate-500">{exp.period}</span>}
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">{exp.summary}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Core Competencies
+                </h4>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {c.skills.categories.map((cat) => (
+                    <div key={cat.title} className="rounded-lg bg-slate-50 p-3">
+                      <div className="text-xs font-bold text-[#0F172A]">{cat.title}</div>
+                      <div className="mt-1 text-xs text-slate-600">{cat.items.join(" · ")}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-          <p className="mt-4 max-w-sm text-sm text-[color:var(--muted-2)]">{c.footer.tagline}</p>
         </div>
-        <div>
-          <div className="text-xs uppercase tracking-[0.3em] text-[color:var(--muted-2)]">Navigate</div>
-          <ul className="mt-4 space-y-2 text-sm">
-            {c.nav.map((it) => (
-              <li key={it.label}><a className="hover:text-[color:var(--ember)]" href={it.href}>{it.label}</a></li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <div className="text-xs uppercase tracking-[0.3em] text-[color:var(--muted-2)]">Contact</div>
-          <ul className="mt-4 space-y-3 text-sm">
-            <li className="flex items-center gap-2"><Mail className="h-4 w-4 text-[color:var(--ember)]" /> {c.contact.email}</li>
-            <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-[color:var(--ember)]" /> {c.contact.phone}</li>
-            <li className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[color:var(--ember)]" /> {c.contact.location}</li>
-            <li className="flex items-center gap-2"><Linkedin className="h-4 w-4 text-[color:var(--ember)]" />
-              <a className="hover:text-[color:var(--ember)]" href={c.contact.linkedin}>LinkedIn Profile</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div className="hairline-t">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-xs text-[color:var(--muted-2)] sm:flex-row">
-          <div>© {new Date().getFullYear()} Nkumeh Favour Alozie. All rights reserved.</div>
-          <Link to="/admin" className="hover:text-[color:var(--ember)]">Admin</Link>
-        </div>
-      </div>
-    </footer>
+      )}
+    </div>
   );
 }
